@@ -21,12 +21,12 @@ if (comb_field) {
   option_div.addEventListener('click', event => getCity(event));
 
   loadCities()
-    .then(cities => {
+    .then(async cities => {
       option_div.innerHTML = cities
         .map(city => `<div class="comb__item">${city}</div>`)
         .join('')
 
-      const actual = resolveSelectedCity(cities)
+      const actual = await resolveSelectedCity(cities)
       if (actual === (selectedCity || 'Россия')) return
       selectedCity = actual
       select_div.innerHTML = actual

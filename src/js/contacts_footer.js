@@ -40,7 +40,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     // город мог исчезнуть из базы — тогда показываем «Россию», а не пустой город
     let savedCity = localStorage.getItem('selectedCity') || 'Россия'
     try {
-        savedCity = resolveSelectedCity(await loadCities())
+        savedCity = await resolveSelectedCity(await loadCities())
     } catch (error) {
         console.error(error)
     }

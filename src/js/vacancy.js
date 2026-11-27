@@ -15,7 +15,7 @@ async function initChangeCity() {
     }
 
     // выбранный город мог исчезнуть из базы — тогда показываем «Россию»
-    items['Город'].value = resolveSelectedCity(items['Город'])
+    items['Город'].value = await resolveSelectedCity(items['Город'])
 
     selectedCity(items['Город'].value)
 

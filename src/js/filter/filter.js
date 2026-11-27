@@ -157,7 +157,7 @@ window.getVitrina = getVitrina
 async function getSelectedCity() {
     try {
         const cities = await loadCities()
-        const city = resolveSelectedCity(cities)
+        const city = await resolveSelectedCity(cities)
         return city && city !== 'Россия' ? city : ''
     } catch (error) {
         console.error(error)

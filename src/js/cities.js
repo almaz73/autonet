@@ -1,6 +1,8 @@
 const CITIES_API = '/api/auto/getCities'
+const GEO_CITY_API = '/api/geo/city'
 
 let citiesPromise = null
+let geoCityPromise = null
 
 export const loadCities = () => {
     if (!citiesPromise) {
@@ -39,12 +41,39 @@ export function applyPageCity() {
     return name
 }
 
+// город посетителя по IP; запрашиваем один раз за сессию страницы,
+// при ошибке просто не подставляем ничего
+function loadGeoCity() {
+    if (!geoCityPromise) {
+        geoCityPromise = fetch(GEO_CITY_API)
+            .then((response) => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`)
+                return response.json()
+            })
+            .then((data) => {
+                const city = data && data.city
+                return String((city && (city.cityRu || city.cityEn)) || '').trim()
+            })
+            .catch(() => '')
+    }
+    return geoCityPromise
+}
+
 // выбранный город мог пропасть из базы вместе с последними авто этого города:
 // тогда откатываемся на «Россию», чтобы селекторы не показывали город, которого уже нет
-export function resolveSelectedCity(cities) {
+export async function resolveSelectedCity(cities) {
     const saved = localStorage.getItem('selectedCity')
-    if (!saved || saved === 'Россия') return 'Россия'
-    if (Array.isArray(cities) && cities.includes(saved)) return saved
-    localStorage.setItem('selectedCity', 'Россия')
+    if (saved && saved !== 'Россия') {
+        if (Array.isArray(cities) && cities.includes(saved)) return saved
+        localStorage.setItem('selectedCity', 'Россия')
+        return 'Россия'
+    }
+
+    // город не выбран (или стоит «Россия»): пробуем определить его по IP
+    const detected = await loadGeoCity()
+    if (detected && Array.isArray(cities) && cities.includes(detected)) {
+        localStorage.setItem('selectedCity', detected)
+        return detected
+    }
     return 'Россия'
 }
