@@ -29,6 +29,16 @@ export const loadCities = () => {
     return citiesPromise
 }
 
+// городская страница сама задаёт город: сохраняем его как выбранный,
+// тогда шапка, фильтр и контакты внизу берут его из localStorage без особых условий
+export function applyPageCity() {
+    const name = typeof window !== 'undefined' && typeof window.ssr_cityName === 'string'
+        ? window.ssr_cityName.trim()
+        : ''
+    if (name) localStorage.setItem('selectedCity', name)
+    return name
+}
+
 // выбранный город мог пропасть из базы вместе с последними авто этого города:
 // тогда откатываемся на «Россию», чтобы селекторы не показывали город, которого уже нет
 export function resolveSelectedCity(cities) {

@@ -1,4 +1,4 @@
-import {loadCities, resolveSelectedCity} from "@/js/cities.js"
+import {loadCities, resolveSelectedCity, applyPageCity} from "@/js/cities.js"
 
 let option_div = document.querySelector('.comb__items');
 let comb_field = document.querySelector('.comb_field');
@@ -8,6 +8,8 @@ let cityB_contacts = document.querySelector('#city-contacts')
 let comb_arrow = document.querySelector('.comb_field img');
 let mySwiper = document.querySelector('.mySwiper')
 
+// на странице города фиксируем его как выбранный — дальше всё читает localStorage
+applyPageCity();
 let selectedCity = localStorage.getItem('selectedCity');
 
 if (option_div) option_div.innerHTML = ''
