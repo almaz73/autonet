@@ -6,6 +6,31 @@ import liveReload from 'vite-plugin-live-reload'
 let devDir = '../front' // 'dict'
 let __dirname = import.meta.dirname
 // devDir = 'dict'
+
+// счётчик ставим на все страницы сайта, кроме админских (./admin/*.html)
+const PIXEL = `<!-- Pixel -->
+<script type="text/javascript">
+    (function (d, w) {
+        var n = d.getElementsByTagName("script")[0],
+            s = d.createElement("script");
+        s.type = "text/javascript";
+        s.async = true;
+        s.src = "https://qoopler.ru/index.php?ref=" + d.referrer + "&page=" + encodeURIComponent(w.location.href);
+        // на странице без других скриптов вставлять некуда — тогда добавляем в head
+        if (n && n.parentNode) n.parentNode.insertBefore(s, n);
+        else d.head.appendChild(s);
+    })(document, window);
+</script>
+<!-- /Pixel -->`
+
+const pixelPlugin = {
+    name: 'autonet-pixel',
+    transformIndexHtml(html, ctx) {
+        const file = ctx?.filename || ''
+        if (/[\\/]admin[\\/]/i.test(file)) return html
+        return html.replace(/<\/body>/i, `${PIXEL}\n</body>`)
+    },
+}
 const pages = {
     main: resolve(__dirname, 'index.html'),
     privacyPolicy: resolve(__dirname, './privacy-policy/index.html'),
@@ -89,6 +114,7 @@ export default defineConfig({
 		},
 	},
 	plugins: [
+		pixelPlugin,
 		handlebars({
 			compileOptions: {
 				// Example config option: avoid auto-indenting partials
