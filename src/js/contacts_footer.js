@@ -52,6 +52,16 @@ window.addEventListener('DOMContentLoaded', async () => {
     if (cityBContacts && savedCity !== 'Россия') cityBContacts.innerHTML = savedCity
 
     window.setCity = function (cityName) {
+        // на странице, привязанной к городу, переключатель ведёт на страницу выбранного города;
+        // на главной и остальных страницах город по-прежнему меняется без перезагрузки
+        if (window.ssr_cityName) {
+            localStorage.setItem('selectedCity', cityName);
+            const slug = cityName === 'Россия' ? '' : (window.ssr_citySlugs || {})[cityName]
+            if (slug !== undefined) {
+                location.assign(slug ? '/' + slug : '/')
+                return
+            }
+        }
         setAddress(cityName)
         localStorage.setItem('selectedCity', cityName);
         if (cities) cities.style.transform = 'translateX(150vw)';

@@ -67,9 +67,3 @@
 .comb__item:hover {
     background: var(--color-grey);
 }
-
-/* на странице города город задан адресом страницы — переключать его нельзя */
-body.city-locked .comb_field,
-body.city-locked .footer-city-button {
-    pointer-events: none;
-}
