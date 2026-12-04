@@ -3,6 +3,7 @@ import {loadCities} from '@/js/cities.js'
 
 export const MY_FILTERS_KEY = 'MyFilters'
 export const MY_FILTERS_LIMIT = 20
+export const SUBSCRIPTIONS_KEY = 'MyFilterSubscriptions'
 
 const MONEY = new Intl.NumberFormat('ru-RU')
 
@@ -47,20 +48,42 @@ export function getMyFilters() {
     try {
         const raw = JSON.parse(localStorage.getItem(MY_FILTERS_KEY) || '[]')
         if (!Array.isArray(raw)) return []
-        return raw.filter(item => typeof item === 'string' && item).slice(0, MY_FILTERS_LIMIT)
+        // подписанные фильтры могут превышать лимит: их не обрезаем, удаление — только кнопкой
+        return raw.filter(item => typeof item === 'string' && item)
     } catch {
         return []
     }
 }
 
-// повторный фильтр поднимаем наверх, самые старые вытесняются
+// адреса фильтров, на которые оформлена подписка на этом устройстве
+function subscribedFilters() {
+    try {
+        const raw = JSON.parse(localStorage.getItem(SUBSCRIPTIONS_KEY) || '{}')
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return new Set()
+        return new Set(Object.keys(raw).map(item => normalizeFilterUrl(item) || item))
+    } catch {
+        return new Set()
+    }
+}
+
+// повторный фильтр поднимаем наверх; при переполнении вытесняем самые старые,
+// но подписки не трогаем: они удаляются только кнопкой «Удалить» или очисткой кэша
 export function rememberFilter(url) {
     const normalized = normalizeFilterUrl(url)
     if (!normalized) return getMyFilters()
 
     const list = getMyFilters().filter(item => item !== normalized)
     list.unshift(normalized)
-    const next = list.slice(0, MY_FILTERS_LIMIT)
+
+    let next = list
+    if (list.length > MY_FILTERS_LIMIT) {
+        const subscribed = subscribedFilters()
+        next = list.slice()
+        // с конца, не трогая только что добавленный фильтр в начале списка
+        for (let i = next.length - 1; i > 0 && next.length > MY_FILTERS_LIMIT; i--) {
+            if (!subscribed.has(normalizeFilterUrl(next[i]) || next[i])) next.splice(i, 1)
+        }
+    }
     try {
         localStorage.setItem(MY_FILTERS_KEY, JSON.stringify(next))
     } catch {

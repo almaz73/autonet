@@ -7,8 +7,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 let captchaIndex = 0
 
-export function initCaptcha() {
-    const parents = document.querySelectorAll('.capctha-div')
+export function initCaptcha(root = document) {
+    const parents = root.querySelectorAll('.capctha-div')
 
     parents.forEach(el => {
         // initCaptcha вызывают несколько модулей — повторно не пересобираем
@@ -142,7 +142,8 @@ class PuzzleCaptcha {
         this.offsetX = 0
         this.puzzlePiece.style.transform = ''
         this.puzzlePiece.style.cursor = 'move'
-        this.targetArea.style.left = '100%'
+        // после неудачной попытки цель остаётся на месте, чтобы можно было повторить
+        this.targetArea.style.left = this.challenge ? this.challenge.offset + '%' : '100%'
         this.instructions.style.left = ''
     }
 

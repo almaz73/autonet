@@ -145,6 +145,7 @@ a.personal-card:hover {
 
 .personal-filter {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 16px;
     padding: 16px 18px;
@@ -215,6 +216,156 @@ a.personal-card:hover {
     color: var(--color-red);
 }
 
+/* Подписка на e-mail по сохранённому фильтру */
+.personal-filter__subscribe {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    border: 1px solid var(--color-red);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-red);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+}
+
+.personal-filter__subscribe:hover {
+    background: var(--color-red);
+    color: #fff;
+}
+
+.personal-filter__status {
+    margin-top: 4px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #eaf7ea;
+    color: #1e6b2f;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.personal-subscribe {
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid #e4e4ea;
+    border-radius: 10px;
+    background: #fafafc;
+}
+
+.personal-subscribe[hidden] {
+    display: none;
+}
+
+.personal-subscribe__title {
+    font-family: Gilroy-Bold, system-ui;
+    font-size: 16px;
+}
+
+.personal-subscribe__text {
+    margin: 0;
+    color: #6b7785;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.personal-subscribe__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.personal-subscribe__field input {
+    max-width: 360px;
+    padding: 10px 12px;
+    border: 1px solid #d9d9e0;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    font-weight: 400;
+}
+
+.personal-subscribe__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    color: #444;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.personal-subscribe__consent input {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.personal-subscribe__consent a {
+    color: var(--color-red);
+}
+
+.personal-subscribe__submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.personal-subscribe__submit .capctha-div {
+    flex: 1 1 300px;
+    max-width: 360px;
+}
+
+.personal-subscribe__button {
+    flex: 0 0 auto;
+    padding: 11px 24px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--color-red);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.personal-subscribe__button:hover {
+    background: #c41d20;
+}
+
+.personal-subscribe__button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.personal-subscribe__cancel {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border: 1px solid #d6d6de;
+    border-radius: 8px;
+    background: #fff;
+    color: #6b7785;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.personal-subscribe__error {
+    color: #b00020;
+    font-size: 14px;
+}
+
+.personal-subscribe__error[hidden] {
+    display: none;
+}
+
 @media (max-width: 600px) {
     .personal-filter {
         flex-wrap: wrap;
@@ -225,9 +376,14 @@ a.personal-card:hover {
     }
 
     .personal-filter__button,
-    .personal-filter__delete {
+    .personal-filter__delete,
+    .personal-filter__subscribe {
         flex: 1;
         text-align: center;
+    }
+
+    .personal-subscribe__field input {
+        max-width: 100%;
     }
 }
 
