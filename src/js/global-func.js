@@ -439,7 +439,7 @@ export function getBrandRus(brandName) {
     return brandName
 }
 
-export async function fetchWithTimeout(url, options = {}, timeout = 45000) {
+export async function fetchWithTimeout(url, options = {}, timeout = 180000) {
     const controller = new AbortController();
     const id = setTimeout(() => controller.abort(), timeout);
 

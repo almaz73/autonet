@@ -21,10 +21,9 @@ export function withCache(request, callback, hour) {
         }
     }
 
-    let timeOut = request.includes('getList') ? 3000 : 10000
-
     // console.warn('Н А  С Е Р В Е Р   ! ! !')
-    return fetchWithTimeout(request, {},timeOut).then(res => {
+    // без собственного таймаута: тяжёлый getList на главной не должен обрываться
+    return fetchWithTimeout(request).then(res => {
         if (!res.ok) console.log(`HTTP error! status: ${res.status}`)
         showPreloader(false)
         return res.json && res.json();

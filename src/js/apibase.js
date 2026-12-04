@@ -126,7 +126,7 @@ export function api_getLatestCarArrivials(page, city, callback) {
 /*** Какие авто из списка сравнения ещё есть в каталоге (id — guid карточки) ***/
 export function api_getExistingCarIds(ids, callback) {
     const request = '/api/getExistingCarIds?ids=' + ids.slice(0, 50).join(',')
-    return fetchWithTimeout(request, {}, 10000)
+    return fetchWithTimeout(request, {}, 120000)
         .then((res) => (res.ok ? res.json() : null))
         .then((res) => callback(res && Array.isArray(res.ids) ? res.ids : null))
         .catch(() => callback(null))
