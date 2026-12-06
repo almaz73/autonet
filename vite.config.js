@@ -7,7 +7,7 @@ let devDir = '../front' // 'dict'
 let __dirname = import.meta.dirname
 // devDir = 'dict'
 
-// счётчик ставим на все страницы сайта, кроме админских (./admin/*.html)
+// счётчик ставим на все страницы сайта
 const PIXEL = `<!-- Pixel -->
 <script type="text/javascript">
     (function (d, w) {
@@ -25,9 +25,7 @@ const PIXEL = `<!-- Pixel -->
 
 const pixelPlugin = {
     name: 'autonet-pixel',
-    transformIndexHtml(html, ctx) {
-        const file = ctx?.filename || ''
-        if (/[\\/]admin[\\/]/i.test(file)) return html
+    transformIndexHtml(html) {
         return html.replace(/<\/body>/i, `${PIXEL}\n</body>`)
     },
 }
@@ -65,15 +63,6 @@ const pages = {
     visits: resolve(__dirname, './personal/visits/index.html'),
     myFilters: resolve(__dirname, './personal/my-filters/index.html'),
     reserve: resolve(__dirname, './reserve/index.html'),
-
-    vacancyAdmin: resolve(__dirname, './admin/vacancy.html'),
-    promoAdmin: resolve(__dirname, './admin/promo.html'),
-    articleAdmin: resolve(__dirname, './admin/article.html'),
-    loginAdmin: resolve(__dirname, './admin/login.html'),
-    bdAdmin: resolve(__dirname, './admin/bd.html'),
-    bdHistory: resolve(__dirname, './admin/history.html'),
-    bdHistoryPeriod: resolve(__dirname, './admin/history_period.html'),
-    bdHistoryPeriodDays: resolve(__dirname, './admin/history_period_days.html'),
 
     // страницы телеграм-канала: ссылка из шапки ведёт на /tg/
     tg: resolve(__dirname, './tg/index.html'),
