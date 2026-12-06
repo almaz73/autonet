@@ -20,7 +20,7 @@ function set4rondomBaner() {
 
 function showBigBannerval(el) {
     if (!el) return false
-    let conditions = `<div class="inscription" style="${el.styles || ''}">${el.description || ''}</div>`
+    let conditions = `<div class="inscription" style="${el.styles || ''}"></div>`
     let bigBanner = `${conditions}<a href='/promo/${el.code}'>
             <img src='/pub_promo/${el.id + '_h_m'}.webp?v=1' alt='${el.name}' class='big'>
             <img src='/pub_promo/${el.id + '_v_b'}.webp?v=1' alt='${el.name}' class='small'>
@@ -35,33 +35,17 @@ let littleBanners = ` <section class="swiper mySwiper buy_swiper" style="z-index
 let littleBannersReady = false
 let isAllBanners = isNaN(parseInt(location.pathname.split('/promo/')[1]))
 
-// Если это статичная страница, подставляем надпись о времени акции
-function descriptionForStaticPage(res) {
-    let noSSRpage = document.querySelector('#onlyForStaticPage')
-    if (noSSRpage) { // не созданный бакендом страница
-        let code = location.pathname.split('/')[2]
-        let action = res.find(el => el.code === code)
-        noSSRpage.innerHTML = action.description && action.description.split('\n').map(word => `<div>${word}</div>`).join('')
-        noSSRpage.style.cssText = action.styles
-    }
-}
-
 
 api_get_activeBanners(res => {
     let listPromo = []
     let count = 0
 
-    descriptionForStaticPage(res)
 
     if (res && isAllBanners) {
         showBigBannerval(res.splice(0, 1)[0])
     }
     res.forEach((el, ind) => {
         let orientattion = '' // ver/hor
-        let description = ''
-
-        if(el.description) description =  el.description.split('\n').map(word => `<div style="${el.styles}">${word}</div>`).join('')
-        if (description) description = '<div class="dd">' + description + '</div>'
 
         count++
         if (count < 5) orientattion = 'ver'
@@ -69,10 +53,10 @@ api_get_activeBanners(res => {
         if (count > 5) count = 0
         if (orientattion === 'ver') {
             listPromo += `<a class="pr-ban-ver" href='/promo/${el.code}' class='ver'><img style="max-width: 275px;"
-src='/pub_promo/${el.id + '_v_l'}.webp' loading='lazy' alt='${el.name}'> ${description}</a>`
+src='/pub_promo/${el.id + '_v_l'}.webp' loading='lazy' alt='${el.name}'></a>`
         } else {
             listPromo += `<a class="pr-ban-ver" href='/promo/${el.code}' class='hor'><img src='/pub_promo/${el.id + '_h_l'}.webp' 
-loading='lazy' alt='${el.name}'> ${description}</a>`
+loading='lazy' alt='${el.name}'></a>`
         }
         promos.push(`<a href='/promo/${el.code}' class='ver'> <img style="max-width: 275px;"
 src='/pub_promo/${el.id + '_v_l'}.webp' loading='lazy' alt='${el.name}'></a>`)
