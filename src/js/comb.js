@@ -1,4 +1,4 @@
-import {loadCities, resolveSelectedCity, applyPageCity} from "@/js/cities.js"
+import {loadCities, resolveSelectedCity, applyPageCity, suggestDetectedCity} from "@/js/cities.js"
 
 let option_div = document.querySelector('.comb__items');
 let comb_field = document.querySelector('.comb_field');
@@ -27,14 +27,22 @@ if (comb_field) {
         .join('')
 
       const actual = await resolveSelectedCity(cities)
-      if (actual === (selectedCity || 'Россия')) return
-      selectedCity = actual
-      select_div.innerHTML = actual
-      if (cityButton) cityButton.innerHTML = actual
-      if (cityB_contacts) cityB_contacts.innerHTML = actual
-      window.setCity && window.setCity(actual)
+      if (actual !== (selectedCity || 'Россия')) {
+        applyCity(actual)
+        return
+      }
+      // город ещё не задан — на главной предлагаем определённый по IP
+      if (actual === 'Россия') suggestDetectedCity(cities, applyCity)
     })
     .catch(error => console.error(error))
+}
+
+function applyCity(city) {
+  selectedCity = city
+  select_div.innerHTML = city
+  if (cityButton) cityButton.innerHTML = city
+  if (cityB_contacts) cityB_contacts.innerHTML = city
+  window.setCity && window.setCity(city)
 }
 
 function getCity(e) {
