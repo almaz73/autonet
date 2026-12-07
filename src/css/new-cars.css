@@ -150,7 +150,13 @@
     background: #fff;
     border: 1px solid #e7e7e7;
     border-radius: 15px;
+    cursor: pointer;
     transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+
+.nc-brand:focus-visible {
+    outline: 2px solid var(--color-red);
+    outline-offset: 2px;
 }
 
 .nc-brand:hover {
