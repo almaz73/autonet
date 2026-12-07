@@ -1,0 +1,304 @@
+/* страница новых автомобилей: герой, бренды и услуги в стиле остальных разделов сайта */
+.nc-hero {
+    padding: 10px 0 24px;
+}
+
+.nc-hero__grid {
+    display: grid;
+    grid-template-columns: 1.12fr .88fr;
+    align-items: center;
+    gap: 38px;
+}
+
+.nc-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--color-red);
+    font-family: Gilroy-Bold, system-ui;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.nc-hero h1 {
+    margin: 0 0 14px;
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -1px;
+}
+
+.nc-hero__lead {
+    max-width: 560px;
+    margin: 0 0 24px;
+    color: #5b6067;
+    font-size: 18px;
+}
+
+.nc-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* style.css подключается после этой таблицы — для кнопок нужна специфичность выше .page__btn */
+.page__btn.nc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 26px;
+    text-decoration: none;
+}
+
+.page__btn.nc-btn--outline {
+    background: #fff;
+    color: var(--color-red);
+    border: 1px solid var(--color-red);
+    transition: all .3s;
+}
+
+.page__btn.nc-btn--outline:hover {
+    background: var(--color-red);
+    color: #fff;
+}
+
+.nc-hero__art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 320px;
+    overflow: hidden;
+    border-radius: 26px;
+    background: linear-gradient(155deg, #2c2d30, #18191b);
+}
+
+.nc-hero__art::before,
+.nc-hero__art::after {
+    content: '';
+    position: absolute;
+    top: -82px;
+    right: -75px;
+    width: 420px;
+    height: 420px;
+    border: 1px solid #ffffff18;
+    border-radius: 50%;
+}
+
+.nc-hero__art::after {
+    top: -26px;
+    right: -20px;
+    width: 310px;
+    height: 310px;
+}
+
+.nc-hero__logo {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    color: #fff;
+}
+
+.nc-hero__logo b {
+    display: block;
+    font-family: Gilroy-Bold, system-ui;
+    font-size: 42px;
+    letter-spacing: -2px;
+}
+
+.nc-hero__logo b span {
+    color: var(--color-red);
+}
+
+.nc-hero__logo small {
+    color: #ddd;
+    font-size: 14px;
+}
+
+.nc-section {
+    padding: 48px 0;
+    scroll-margin-top: 90px;
+}
+
+.nc-soft {
+    padding: 28px 24px;
+    border-radius: 16px;
+    background: var(--color-grey);
+}
+
+.nc-section__head {
+    margin-bottom: 24px;
+}
+
+.nc-section h2 {
+    margin: 0;
+    font-size: clamp(24px, 3vw, 34px);
+    letter-spacing: -.5px;
+}
+
+.nc-brands {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+}
+
+.nc-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 73px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e7e7e7;
+    border-radius: 15px;
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+
+.nc-brand:hover {
+    border-color: #ee7277;
+    box-shadow: 0 8px 24px rgba(226, 36, 39, .08);
+    transform: translateY(-2px);
+}
+
+.nc-brand b {
+    display: flex;
+    align-items: center;
+    min-height: 38px;
+    font-family: Gilroy-Bold, system-ui;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: .01em;
+}
+
+.nc-brand small {
+    color: #85898e;
+    font-size: 12px;
+}
+
+.nc-brand__arrow {
+    position: absolute;
+    right: 17px;
+    bottom: 16px;
+    color: var(--color-red);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.nc-services {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.nc-service {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 17px;
+    color: inherit;
+    text-decoration: none;
+    background: #fff;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+
+.nc-service:hover {
+    border-color: #ee7277;
+    box-shadow: 0 8px 24px rgba(226, 36, 39, .08);
+    transform: translateY(-2px);
+}
+
+.nc-service__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #fff0f0;
+    color: var(--color-red);
+    font-family: Gilroy-Bold, system-ui;
+    font-size: 16px;
+}
+
+.nc-service b {
+    display: block;
+    font-size: 14px;
+}
+
+.nc-service small {
+    display: block;
+    margin-top: 4px;
+    color: #85898e;
+    font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .nc-hero__grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .nc-hero__art {
+        min-height: 200px;
+    }
+
+    .nc-brands {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .nc-services {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+
+}
+
+@media (max-width: 680px) {
+    .nc-hero h1 {
+        font-size: 32px;
+        letter-spacing: -.6px;
+    }
+
+    .nc-hero__lead {
+        font-size: 15px;
+    }
+
+    .nc-hero__art {
+        min-height: 160px;
+        border-radius: 18px;
+    }
+
+    .nc-hero__logo b {
+        font-size: 31px;
+    }
+
+    .nc-section {
+        padding: 36px 0;
+    }
+
+    .nc-soft {
+        padding: 22px 16px;
+    }
+
+    .nc-brand {
+        min-height: 55px;
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .nc-brand b {
+        min-height: 32px;
+        font-size: 15px;
+    }
+
+    .nc-brand__arrow {
+        right: 14px;
+        bottom: 12px;
+    }
+
+    .nc-services {
+        grid-template-columns: 1fr;
+    }
+}
