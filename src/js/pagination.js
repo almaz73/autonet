@@ -1,4 +1,4 @@
-import {brandSlug, getUrlParam} from "@/js/global-func.js"
+import {brandSlug, citySlug, getUrlParam} from "@/js/global-func.js"
 /** Очень тонко настроенная работает Пагинации*/
 
 function getLink0() {
@@ -120,7 +120,7 @@ export function preparePagerSPA(params, pages) {
     if (params.modelId) tail += '&modelId=' + params.modelId
     if (params.offset) tail += '&offset=' + params.offset
     if (params.priceOrder !== null && params.priceOrder !== undefined) tail += '&priceOrder=' + params.priceOrder
-    if (params.city && params.city !== 'Все' && params.city !== window.ssr_cityName) tail += '&city=' + params.city
+    if (params.city && params.city !== 'Все' && params.city !== window.ssr_cityName) tail += '&city=' + citySlug(params.city)
     if (params.gearboxType && !inPath('gearboxType')) tail += '&gearboxType=' + params.gearboxType
     if (params.engineType) tail += '&engineType=' + params.engineType
     if (params.driveType) tail += '&driveType=' + params.driveType

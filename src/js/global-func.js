@@ -434,6 +434,11 @@ export function brandSlug(brandName) {
         .replace(/^-+|-+$/g, '')
 }
 
+// в адресе город живёт латиницей: «Казань» → kazan; сервер вернёт кириллицу для фильтра
+export function citySlug(cityName) {
+    return brandSlug(cityName)
+}
+
 export function getBrandRus(brandName) {
     let placeLAtBrand = RussianBrandsLat.findIndex(el => el === brandName)
     if (placeLAtBrand !== -1) brandName = RussianBrandsRus[placeLAtBrand]

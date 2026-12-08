@@ -9,6 +9,7 @@ import {
     cleanCarsWithoutPhoto,
     eventBus,
     brandSlug,
+    citySlug,
     getUrlParam
 } from '@/js/global-func.js'
 import {fillCars, clearAddressBarCombValues} from '@/js/filter/filCars.js'
@@ -213,8 +214,8 @@ function buildCarsUrl() {
         if (model) modelId = model.id
     }
     if (modelId) params.set('modelId', modelId)
-    // «Все» — отсутствие фильтра по городу, а не город
-    if (filterParams.city && filterParams.city !== 'Все') params.set('city', filterParams.city)
+    // «Все» — отсутствие фильтра по городу, а не город; в адресе город — латиницей
+    if (filterParams.city && filterParams.city !== 'Все') params.set('city', citySlug(filterParams.city))
     if (filterParams.gearboxType) params.set('gearboxType', filterParams.gearboxType)
     if (filterParams.engineType) params.set('engineType', filterParams.engineType)
     if (filterParams.driveType) params.set('driveType', filterParams.driveType)

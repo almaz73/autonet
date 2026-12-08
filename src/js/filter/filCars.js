@@ -52,7 +52,8 @@ function FillFilterFromAddressBar(filterParams) {
         setCombName('Модель', model)
     }
 
-    const cityFromAddress = getUrlParam('city') || window.ssr_cityName || (landing && landing.city) || ''
+    // в query город приходит латиницей: сервер вернул кириллическое имя для фильтра и подписи
+    const cityFromAddress = window.ssr_cityFilterName || getUrlParam('city') || window.ssr_cityName || (landing && landing.city) || ''
     // город из шапки подставляем, только если страница сама его не задаёт
     const city = cityFromAddress || filterParams.city || ''
     // SSR отрисовал витрину без города — её придётся перезапросить.

@@ -157,8 +157,9 @@ function describeQuery(searchParams, details, state) {
         if (text && !details.includes(text)) details.push(text)
     }
 
-    const city = searchParams.get('city')
-    if (city && !state.cityMentioned) push('город ' + city)
+    // город в адресе латиницей — в описании показываем кириллическое имя
+    const city = state.cityQueryName || searchParams.get('city')
+    if (city && city !== 'Все' && !state.cityMentioned) push('город ' + city)
 
     const bodyType = searchParams.get('bodyType')
     if (bodyType) push('кузов ' + lowerFirst(bodyType))
@@ -205,7 +206,13 @@ export async function describeFilter(url) {
     const segments = parsed.pathname.split('/').filter(Boolean)
     const path = segments[0] === 'cars' ? segments.slice(1) : segments
     const details = []
-    const state = {cityMentioned: false}
+    const state = {cityMentioned: false, cityQueryName: ''}
+
+    // query-город приходит слагом: возвращаем кириллицу для описания
+    const citySlugParam = parsed.searchParams.get('city')
+    if (citySlugParam && citySlugParam !== 'Все') {
+        state.cityQueryName = await cityNameBySlug(citySlugParam) || citySlugParam
+    }
 
     let title = 'Все автомобили'
 
