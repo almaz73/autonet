@@ -153,6 +153,7 @@ export function setPriceOrder(statePriceOrder) {
         arrow.style.display = 'none'
     }
 
+    price_order.classList.toggle('coin--active', statePriceOrder === true || statePriceOrder === false)
     price_order.title = label.textContent
 }
 

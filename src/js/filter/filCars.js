@@ -198,10 +198,13 @@ function FillFilterFromAddressBar(filterParams) {
     }
 
     const priceOrder = getUrlParam('priceOrder')
-    if (priceOrder) {
-        filterParams['priceOrder'] = getUrlParam('priceOrder') === 'true'
-        setPriceOrder(filterParams['priceOrder'])
+    // каталог по умолчанию показывает «Цена по возрастанию»; адрес может переопределить сортировку
+    if (priceOrder === 'true' || priceOrder === 'false') {
+        filterParams['priceOrder'] = priceOrder === 'true'
+    } else {
+        filterParams['priceOrder'] = false
     }
+    setPriceOrder(filterParams['priceOrder'])
 
     // страница посадочной лежит последним сегментом: /cars/<city>/<фильтры>/<N>
     const landingPage = landing ? Number(landing.page) || 0 : null

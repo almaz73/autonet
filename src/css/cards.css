@@ -318,6 +318,14 @@ cards.dot1 .cart__box--bottom {
     cursor: pointer;
 }
 
+.coin--active {
+    color: var(--color-red);
+}
+
+.coin--active span {
+    font-weight: bold;
+}
+
 @media (max-width: 600px) {
     .type_views {
         display: none;

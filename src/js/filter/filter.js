@@ -313,11 +313,12 @@ window.clearFilter = function () {
     window.globalCurrentBrandName = ''
     window.globalCurrentModel = ''
     window.globalCurrentModel_Id = ''
-    filterParams = {limit: 20, offset: 0}
-    priceOrderState = null
-    setPriceOrder(null)
     // 'reset' — fillCars не читает фильтры из адресной строки и не скрывает блок марок
     const onCarsPage = location.pathname.startsWith('/cars')
+    // каталог и после сброса остаётся отсортированным по возрастанию цены
+    filterParams = onCarsPage ? {limit: 20, offset: 0, priceOrder: false} : {limit: 20, offset: 0}
+    priceOrderState = onCarsPage ? false : null
+    setPriceOrder(priceOrderState)
     getVitrina(onCarsPage ? 'reset' : undefined)
     clearAddressBarCombValues()
     eventBus.emit('dataUpdated', {});
@@ -398,9 +399,13 @@ window.getLatestCars = async function (triggerFirstPage, more) {
 document.addEventListener('DOMContentLoaded', () => {
     // страница могла открыться с сортировкой в адресе — продолжаем цикл с неё
     const priceOrderFromUrl = getUrlParam('priceOrder')
-    if (priceOrderFromUrl !== null && priceOrderFromUrl !== '') {
+    if (priceOrderFromUrl === 'true' || priceOrderFromUrl === 'false') {
         priceOrderState = priceOrderFromUrl === 'true'
+    } else if (location.pathname.startsWith('/cars')) {
+        // на каталоге сортировка по возрастанию цены включена всегда
+        priceOrderState = false
     }
+    if (location.pathname.startsWith('/cars')) setPriceOrder(priceOrderState)
 
     const price_order = document.querySelector('.coin');
     price_order && price_order.addEventListener('click', () => {
