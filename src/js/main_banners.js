@@ -14,26 +14,26 @@ function fillSwiper(val) {
 </section>`}
 
 
+// одна картинка под текущую ширину: <source media> выбирает вариант,
+// иначе браузер скачивал все три (горизонтальные и вертикальный) сразу
+function bannerSlide(el, first) {
+    const priority = first ? " fetchpriority='high'" : " loading='lazy'"
+    return `
+    <div class='swiper-slide'>
+      <a href='/promo/${el.code}'>
+        <picture>
+          <source media="(min-width: 1001px)" srcset="/pub_promo/${el.photo585}?v=1">
+          <source media="(min-width: 500px)" srcset="/pub_promo/${el.photo1200}?v=1">
+          <img class='hero_banner' src='/pub_promo/${el.photo278}?v=1' alt='${el.name}'${priority}>
+        </picture>
+      </a>
+    </div>`
+}
+
 api_get_mainBanners(res => {
     let banners = ''
     res && res.forEach((el, ind) => {
-        if (ind === 0) {
-            banners += `
-    <div class='swiper-slide'>
-      <a href='/promo/${el.code}'> 
-        <img class='img_lg' src='/pub_promo/${el.photo585}?v=1' alt='${el.name}' fetchpriority='high'>
-        <img class='img_md' src='/pub_promo/${el.photo1200}?v=1' alt='${el.name}' fetchpriority='high'>
-        <img class='img_sm' src='/pub_promo/${el.photo278}?v=1' alt='${el.name}' fetchpriority='high'>
-      </a>
-    </div>`} else {
-            banners += `
-    <div class='swiper-slide'>
-      <a href='/promo/${el.code}'>
-        <img class='img_lg' src='/pub_promo/${el.photo585}?v=1' alt='${el.name}' loading='lazy'>
-        <img class='img_md' src='/pub_promo/${el.photo1200}?v=1' alt='${el.name}' loading='lazy'>
-        <img class='img_sm' src='/pub_promo/${el.photo278}?v=1' alt='${el.name}' loading='lazy'>
-      </a>
-    </div>`}
+        banners += bannerSlide(el, ind === 0)
     })
 
 
