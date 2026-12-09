@@ -106,14 +106,6 @@
     border-radius: 5px;
 }
 
-.dot8 .buy_swiper img.buy_lg {
-    display: none;
-}
-
-.dot4 .buy_swiper img.buy_mg, .dot1 .buy_swiper img.buy_mg {
-    display: none;
-}
-
 @media (width < 500px) {
     .mainPage.swiper a img.hero_banner {
         aspect-ratio: 250/362;

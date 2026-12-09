@@ -35,10 +35,15 @@ let littleBanners = ` <section class="swiper mySwiper buy_swiper" style="z-index
 let littleBannersReady = false
 let isAllBanners = isNaN(parseInt(location.pathname.split('/promo/')[1]))
 
+// ориентацию баннера задаёт вид сетки (.dot8 — вертикальный, .dot4/.dot1 — горизонтальный),
+// а не ширина экрана, поэтому рисуем один <img> и меняем src при смене вида
+const isDot8View = () => !!document.querySelector('cards.dot8')
+
 
 api_get_activeBanners(res => {
     let listPromo = []
     let count = 0
+    const dot8View = isDot8View()
 
 
     if (res && isAllBanners) {
@@ -60,11 +65,14 @@ loading='lazy' alt='${el.name}'></a>`
         }
         promos.push(`<a href='/promo/${el.code}' class='ver'> <img style="max-width: 275px;"
 src='/pub_promo/${el.id + '_v_l'}.webp' loading='lazy' alt='${el.name}'></a>`)
+        // один <img> на слайд: второй вариант запрашивается только при смене вида
         littleBanners += ` <div class="swiper-slide">
             <a href='/promo/${el.code}' style="position: relative"> 
             
-            <img class="buy_lg" src="/pub_promo/${el.id + '_h_l'}.webp" alt="${el.name}">
-            <img class="buy_mg" src="/pub_promo/${el.id + '_v_l'}.webp" alt="${el.name}">
+            <img class="buy_banner" src="/pub_promo/${el.id + (dot8View ? '_v_l' : '_h_l')}.webp"
+                 data-src-dot8="/pub_promo/${el.id + '_v_l'}.webp"
+                 data-src-dot4="/pub_promo/${el.id + '_h_l'}.webp"
+                 loading="lazy" decoding="async" alt="${el.name}">
             </a>
         </div>`
     })
@@ -94,5 +102,16 @@ window.reloadLittleSwiper = function () {
     swiper_buy.dataset.rendered = '1'
     swiper_buy.innerHTML = littleBanners
     initSwipper()
+    updateSwipper()
+}
+
+// пользователь сменил вид сетки — баннер карусели меняет ориентацию
+window.reloadBuyBanners = function () {
+    if (!littleBannersReady) return
+    const dot8View = isDot8View()
+    document.querySelectorAll('.buy_swiper img.buy_banner').forEach((img) => {
+        const next = dot8View ? img.dataset.srcDot8 : img.dataset.srcDot4
+        if (next && img.getAttribute('src') !== next) img.src = next
+    })
     updateSwipper()
 }
