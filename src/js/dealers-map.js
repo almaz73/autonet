@@ -199,6 +199,8 @@ const createSection = (section, dealers, {withHash = false} = {}) => {
         return items[index] ? index : null
     }
 
+    const fallbackSrc = mapFrame.dataset.src || ''
+
     const init = async () => {
         const hashIndex = readHashIndex()
         if (hashIndex !== null) select(hashIndex)
@@ -207,11 +209,29 @@ const createSection = (section, dealers, {withHash = false} = {}) => {
             ? {...items[hashIndex].point, zoom: DEALER_ZOOM}
             : overviewPosition()
 
-        if (!position) return
+        if (!position) {
+            if (fallbackSrc && !mapFrame.getAttribute('src')) mapFrame.src = fallbackSrc
+            return
+        }
 
         const token = ++renderToken
         const src = await buildMapSrc(position, hashIndex)
-        if (src && token === renderToken) mapFrame.src = src
+        if (token !== renderToken || mapFrame.getAttribute('src')) return
+        mapFrame.src = src || fallbackSrc
+    }
+
+    // карта часто далеко ниже сгиба: тяжёлый iframe 2ГИС грузим, когда раздел приблизится к экрану
+    const lazyInit = () => {
+        if (typeof IntersectionObserver === 'undefined') {
+            init()
+            return
+        }
+        const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return
+            observer.disconnect()
+            init()
+        }, {rootMargin: '800px 0px'})
+        observer.observe(section)
     }
 
     if (!items.length) {
@@ -250,7 +270,7 @@ const createSection = (section, dealers, {withHash = false} = {}) => {
         })
     }
 
-    init()
+    lazyInit()
 }
 
 const start = async () => {
