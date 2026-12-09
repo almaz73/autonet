@@ -2,8 +2,30 @@ import {initCaptcha} from "@/js/captcha.js";
 import {checkFormFields, constructorForm, initSubField} from "@/js/global-func.js";
 import {api_postEmail} from "@/js/apibase.js";
 
+// фоновые картинки блоков ниже первого экрана ставим при подходе к области просмотра
+function initLazyBackgrounds() {
+    const nodes = document.querySelectorAll('[data-bg]')
+    if (!nodes.length) return
+    const apply = (el) => {
+        el.style.backgroundImage = `url(${el.dataset.bg})`
+        el.removeAttribute('data-bg')
+    }
+    if (!('IntersectionObserver' in window)) {
+        nodes.forEach(apply)
+        return
+    }
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return
+            apply(entry.target)
+            observer.unobserve(entry.target)
+        })
+    }, {rootMargin: '0px'})
+    nodes.forEach((el) => observer.observe(el))
+}
 
 document.addEventListener('DOMContentLoaded', () => {
+    initLazyBackgrounds()
     let stateForrm1 = document.querySelector('.formBlock.v1')
 
     stateForrm1.innerHTML = constructorForm('st1',
