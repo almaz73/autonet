@@ -7,7 +7,8 @@
 @font-face {
     font-family: "Gilroy";
     font-display: swap;
-    src: url("/st/fonts/Gilroy-Light.otf");
+    src: url("/st/fonts/Gilroy-Light.woff2") format("woff2"),
+         url("/st/fonts/Gilroy-Light.otf") format("opentype");
     font-style: normal;
     font-weight: 400;
 }
@@ -15,7 +16,8 @@
 @font-face {
     font-family: "Gilroy-Bold";
     font-display: swap;
-    src: url("/st/fonts/Gilroy-ExtraBold.otf");
+    src: url("/st/fonts/Gilroy-ExtraBold.woff2") format("woff2"),
+         url("/st/fonts/Gilroy-ExtraBold.otf") format("opentype");
     font-style: normal;
     font-weight: 400;
 }
