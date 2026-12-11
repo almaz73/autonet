@@ -1,0 +1,65 @@
+.brands-page {
+    padding: 24px 0 40px;
+}
+
+.brands-page h1 {
+    margin: 16px 0 12px;
+}
+
+.brands-page__intro {
+    max-width: 980px;
+    margin: 0 0 28px;
+    color: #555;
+    line-height: 1.55;
+}
+
+.brands-page__section {
+    margin-bottom: 36px;
+}
+
+.brands-page__section h2 {
+    margin: 0 0 16px;
+}
+
+.brands-page__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px 16px;
+}
+
+.brands-page__item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    color: #000;
+    text-decoration: none;
+    transition: border-color 0.3s, color 0.3s;
+}
+
+.brands-page__item:hover {
+    border-color: var(--color-red);
+    color: var(--color-red);
+}
+
+.brands-page__name {
+    font-weight: 600;
+}
+
+.brands-page__count {
+    color: rgba(0, 0, 0, 0.6);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.brands-page__item:hover .brands-page__count {
+    color: var(--color-red);
+}
+
+.brands-page__empty {
+    margin: 0;
+    color: #777;
+}

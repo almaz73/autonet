@@ -2,6 +2,15 @@
     min-height: 246px;
 }
 
+/* заголовок раздела и ссылка «Все марки» в одну строку, как у «Наши услуги» */
+.brands__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
 .list_brands {
     display: grid;
     grid-auto-flow: column;
