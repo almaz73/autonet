@@ -21,42 +21,106 @@
     margin: 0 0 16px;
 }
 
-.brands-page__grid {
+/* строки марок те же, что в блоке главной; на странице они переносятся по колонкам */
+.list_brands {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    grid-auto-flow: column;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* у .list_brands свой display, поэтому hidden нужно продублировать */
+.list_brands[hidden] {
+    display: none;
+}
+
+.list_brands .d-block {
+    width: 37px;
+    height: 25px;
+}
+
+@media (max-width: 1100px) {
+    .list_brands {
+        grid-template-rows: repeat(5, 1fr);
+    }
+}
+
+@media (max-width: 850px) {
+    .list_brands {
+        grid-template-rows: repeat(7, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+    .list_brands {
+        grid-template-rows: repeat(10, 1fr);
+    }
+}
+
+.list_brands a .icon img {
+    max-width: 37px !important;
+    filter: grayscale(1);
+    position: relative;
+    z-index: -1;
+}
+
+.list_brands a {
+    color: black;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: color 0.3s;
+}
+
+.list_brands a:hover {
+    color: var(--color-red);
+}
+
+.list_brands a:hover .icon img {
+    filter: grayscale(0);
+}
+
+.list_brands a .text {
+    font-weight: 600;
+    margin-right: 5px;
+}
+
+.list_brands a .total {
+    color: rgba(0, 0, 0, 0.7);
+    font-weight: 500;
+}
+
+/* на странице всех марок их сотни: переносим строки сеткой, а не 25 колонок */
+.brands-page .list_brands {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 10px 16px;
 }
 
-.brands-page__item {
+/* марка на странице — карточка с рамкой, как было до иконок */
+.brands-page .list_brands > div {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
+}
+
+.brands-page .list_brands a {
+    flex: 1;
     padding: 10px 14px;
     border: 1px solid #e6e6e6;
     border-radius: 8px;
-    color: #000;
-    text-decoration: none;
-    transition: border-color 0.3s, color 0.3s;
+    box-sizing: border-box;
 }
 
-.brands-page__item:hover {
+.brands-page .list_brands a:hover {
     border-color: var(--color-red);
-    color: var(--color-red);
 }
 
-.brands-page__name {
-    font-weight: 600;
-}
-
-.brands-page__count {
-    color: rgba(0, 0, 0, 0.6);
-    font-weight: 500;
+.brands-page .list_brands a .total {
+    margin-left: auto;
     white-space: nowrap;
-}
-
-.brands-page__item:hover .brands-page__count {
-    color: var(--color-red);
 }
 
 .brands-page__empty {
