@@ -134,6 +134,7 @@ export function preparePagerSPA(params, pages) {
     if (params.milleageFrom) tail += '&milleageFrom=' + params.milleageFrom
     if (params.milleageTo) tail += '&milleageTo=' + params.milleageTo
     if (params.engineCapacity) tail += '&engineCapacity=' + params.engineCapacity
+    if (params.autoType) tail += '&autoType=' + params.autoType
 
 
     if (!tail.includes('?')) {

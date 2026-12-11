@@ -2,7 +2,7 @@ import {brandSlug} from '@/js/global-func.js'
 import {loadCities} from '@/js/cities.js'
 
 export const MY_FILTERS_KEY = 'MyFilters'
-export const MY_FILTERS_LIMIT = 20
+export const MY_FILTERS_LIMIT = 10
 export const SUBSCRIPTIONS_KEY = 'MyFilterSubscriptions'
 
 const MONEY = new Intl.NumberFormat('ru-RU')
@@ -198,6 +198,10 @@ function describeQuery(searchParams, details, state) {
     const priceOrder = searchParams.get('priceOrder')
     if (priceOrder === 'true') push('сортировка по цене, по убыванию')
     else if (priceOrder === 'false') push('сортировка по цене, по возрастанию')
+
+    const autoType = searchParams.get('autoType')
+    if (autoType === 'new') push('новые автомобили')
+    else if (autoType === 'used') push('с пробегом')
 }
 
 // текст для личной комнаты: «Ford Focus — город Альметьевск, автоматическая коробка, левый руль»
@@ -265,7 +269,10 @@ function mountPersonalFiltersLink() {
     link.href = '/personal/my-filters/#my-filters-list'
     link.append('Мои фильтры ')
     wrap.append(link)
-    host.prepend(wrap)
+    // тип авто и «Мои фильтры» стоят одной строкой
+    const row = document.getElementById('filter_auto_type')
+    if (row) row.append(wrap)
+    else host.prepend(wrap)
 }
 
 document.addEventListener('DOMContentLoaded', mountPersonalFiltersLink)

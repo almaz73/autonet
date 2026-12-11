@@ -215,7 +215,7 @@ ${myComments[el.id]?myComments[el.id]:''}</textarea></td>`
             `
         if (cars.length === 0) {
             compareDiv.innerHTML = '<div class="nodata">НЕТ ВЫБРАННЫХ АВТОМОБИЛЕЙ ДЛЯ СРАВНЕНИЯ</div>'
-            sendConfirm()
+            document.querySelector('#delete-all').style.display='none'
         }
     }
 }

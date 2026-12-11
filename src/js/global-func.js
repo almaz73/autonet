@@ -83,6 +83,9 @@ function transliterate(text) {
 }
 
 function makeFrendly(el) {
+    // адрес уже собран сервером по правилам БД: у новых он «...-new-vin»,
+    // пересчёт из полей дал бы всем новым одинаковый «0км»
+    if (el.linkId) return el.linkId
     let frendly = el.yearReleased + '-' + el.city + '-' + el.price + '-' + el.milleage + 'km'
     frendly = frendly.replaceAll(" ", "");
     return transliterate(frendly)
@@ -97,7 +100,9 @@ export function prepareCars(res) {
     let cars = []
     res && res.forEach(el => {
         if (!el) return false
-        let info = formatterShowPrice(el.milleage) + ' км, '
+        // у нового авто пробега нет — вместо «0 км» пишем «Новый»
+        const mileageText = Number(el.old) === 0 ? 'Новый' : formatterShowPrice(el.milleage) + ' км'
+        let info = mileageText + ', '
         if (el.engineCapacity) info += el.engineCapacity
         if (el.gearboxType) info += ' ' + el.gearboxType
         if (el.enginePower) info += ' (' + el.enginePower + '&nbsp;л.с)'

@@ -13,7 +13,7 @@ import {
     getUrlParam
 } from '@/js/global-func.js'
 import {fillCars, clearAddressBarCombValues} from '@/js/filter/filCars.js'
-import {getModelList, setExtention, items} from '@/js/filter/filter-ctrl-filling.js'
+import {getModelList, setExtention, items, syncAutoTypeButtons, readSavedAutoType, saveAutoType} from '@/js/filter/filter-ctrl-filling.js'
 import {loadCities, resolveSelectedCity} from '@/js/cities.js'
 import {showFilterEmpty, hasFilterCity} from '@/js/filter/emptyState.js'
 import {tyresForList} from "@/js/global-constants.js";
@@ -89,6 +89,16 @@ export function filter_changed_text(type, val) {
     getVitrina('ishandEvent')
 }
 
+// тип авто из кнопок «Все / Новые / С пробегом»
+export function setAutoType(type) {
+    const value = type === 'new' || type === 'used' ? type : ''
+    if (value) filterParams.autoType = value
+    else delete filterParams.autoType
+    saveAutoType(value)
+    syncAutoTypeButtons(value)
+    getVitrina('ishandEvent')
+}
+
 let filterParams = {}
 let priceOrderState = null // null — без сортировки, false — по возрастанию, true — по убыванию
 
@@ -133,9 +143,11 @@ function getVitrina(ishandEvent) {
         fillCars(cars, ishandEvent, filterParams, fill).then(totalPages => {
             window.totalPages = totalPages
 
-            if (ishandEvent) {
+            // восстановленный из памяти тип авто меняет число страниц — пересобираем пейджер
+            if (ishandEvent || window.__autoTypeFilterApplied) {
                 window.isSPAquestion = true
                 if (window.totalPages) preparePagerSPA(filterParams, Math.ceil(window.totalPages / 20))
+                window.__autoTypeFilterApplied = false
             }
         })
 
@@ -171,6 +183,13 @@ async function bootFilter() {
     // посадочная сама задаёт набор фильтров — город из шапки в него не подмешиваем
     const cityInAddress = getUrlParam('city') || window.ssr_cityName || window.ssr_landing
     if (city && !cityInAddress) filterParams.city = city
+    // главная восстанавливает тип авто из прошлого нажатия «Все / Новые / С пробегом»
+    if (location.pathname === '/') {
+        const urlAutoType = getUrlParam('autoType')
+        const autoType = urlAutoType === 'new' || urlAutoType === 'used' ? urlAutoType : readSavedAutoType()
+        if (autoType) filterParams.autoType = autoType
+        syncAutoTypeButtons(autoType)
+    }
     getVitrina()
 }
 
@@ -229,19 +248,44 @@ function buildCarsUrl() {
     if (filterParams.milleageFrom) params.set('milleageFrom', filterParams.milleageFrom)
     if (filterParams.milleageTo) params.set('milleageTo', filterParams.milleageTo)
     if (filterParams.engineCapacity) params.set('engineCapacity', filterParams.engineCapacity)
+    if (filterParams.autoType) params.set('autoType', filterParams.autoType)
     if (filterParams.priceOrder !== null && filterParams.priceOrder !== undefined) params.set('priceOrder', filterParams.priceOrder)
 
     const brand = filterParams.brand || filterParams['Марка']
     let path = brand ? '/' + brandSlug(brand) : ''
     if (path && filterParams.model && !modelId) path += '/' + brandSlug(filterParams.model)
     const query = params.toString()
-    return '/cars' + path + (query ? '?' + query : '') + '#vitrina_name'
+    return '/cars' + path + (query ? '?' + query : '')
+}
+
+// прокрутка к каталогу после перехода: якорь #vitrina_name больше не пишем в адрес
+const CARS_SCROLL_KEY = 'scrollToCars'
+
+window.requestCarsScroll = () => sessionStorage.setItem(CARS_SCROLL_KEY, '1')
+
+// «Все предложения» на главной ведёт в каталог — после загрузки прокрутим к списку
+document.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (event.target.closest?.('a.cars_link')) window.requestCarsScroll()
+})
+
+function scrollToCarsIfRequested() {
+    if (sessionStorage.getItem(CARS_SCROLL_KEY) !== '1') return
+    sessionStorage.removeItem(CARS_SCROLL_KEY)
+    if (!location.pathname.startsWith('/cars')) return
+    // ждём кадр, чтобы SSR-разметка заняла свою высоту
+    requestAnimationFrame(() => {
+        const target = document.querySelector('#car-vitrina') || document.querySelector('.car_vitrina')
+        if (target) target.scrollIntoView({behavior: 'smooth', block: 'start'})
+    })
 }
 
 window.goToCars = function () {
     const url = buildCarsUrl()
     // «Найдено … предложений» запоминаем в личной комнате
     rememberFilter(filterRecordUrl(url))
+    // после перехода каталог сам прокрутится к списку автомобилей
+    window.requestCarsScroll()
     location.href = url
 }
 
@@ -294,7 +338,7 @@ function resetCatalogPage() {
     if (robots) robots.content = 'index, follow'
     const description = document.querySelector('meta[name="description"]')
     if (description) {
-        description.content = 'Автомобили с пробегом в Казани и других городах России. ✔ Иномарки и Lada, '
+        description.content = 'Автомобили с пробегом (подержанные) в Казани и других городах России. ✔ Иномарки и Lada, '
             + 'большой выбор марок и моделей б/у в автосалонах Автосеть.РФ — проверка, кредит, обмен. ☎ 8-800-500-11-56.'
     }
 }
@@ -320,6 +364,8 @@ window.clearFilter = function () {
     filterParams = onCarsPage ? {limit: 20, offset: 0, priceOrder: false} : {limit: 20, offset: 0}
     priceOrderState = onCarsPage ? false : null
     setPriceOrder(priceOrderState)
+    syncAutoTypeButtons('')
+    saveAutoType('')
     getVitrina(onCarsPage ? 'reset' : undefined)
     clearAddressBarCombValues()
     eventBus.emit('dataUpdated', {});
@@ -337,7 +383,7 @@ window.clearFilter = function () {
     }
     // адрес каталога приводим к /cars без перезагрузки, иначе F5 и ссылки вернут фильтр посадочной
     if (onCarsPage && (location.pathname !== '/cars' || location.search)) {
-        history.replaceState(null, '', '/cars' + location.hash)
+        history.replaceState(null, '', '/cars')
     }
 
     setTimeout(() => {
@@ -416,4 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setPriceOrder(priceOrderState)
         filter_changed_text('priceOrder', priceOrderState)
     });
+
+    // переход из «Найдено …» или «Все предложения»: прокрутка к каталогу вместо якоря в адресе
+    scrollToCarsIfRequested()
 })

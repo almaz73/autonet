@@ -1,4 +1,4 @@
-import {filter_changed, filter_changed_text} from '@/js/filter/filter.js';
+import {filter_changed, filter_changed_text, setAutoType} from '@/js/filter/filter.js';
 import {items, setExtention, restoreFullList} from '@/js/filter/filter-ctrl-filling.js'
 import {api_getYearGap} from "@/js/apibase.js";
 
@@ -124,28 +124,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (deleter) deleter.style.left = '-1000px'
     })
 
-// Переключение на шины
-    let f_auto = document.querySelector('.f_auto')
-    let f_tire = document.querySelector('.f_tire')
-    if (f_auto && f_tire) {
-        let f_auto_buttons = document.querySelector('.f_auto_buttons')
-        let f_tire_buttons = document.querySelector('.f_tire_buttons')
-        let tireSizeInfo = document.querySelector('.filter__controls-info')
-
-
-        f_auto.addEventListener('click', () => {
-            f_auto && f_auto.classList.add("active")
-            f_tire && f_tire.classList.remove("active")
-            if (f_tire_buttons) f_tire_buttons.style.display = 'none'
-            if (f_auto_buttons) f_auto_buttons.style.display = 'flex'
-            if (tireSizeInfo) tireSizeInfo.style.display = 'none'
-        })
-        f_tire.addEventListener('click', () => {
-            f_tire.classList.add("active")
-            f_auto.classList.remove("active")
-            if (f_auto_buttons) f_auto_buttons.style.display = 'none'
-            if (f_tire_buttons) f_tire_buttons.style.display = 'flex'
-            if (tireSizeInfo) tireSizeInfo.style.display = 'flex'
-        })
-    }
+// Тип авто: Все / Новые / С пробегом
+    document.addEventListener('click', (event) => {
+        const button = event.target instanceof Element && event.target.closest('.auto-type-button')
+        if (!button) return
+        setAutoType(button.dataset.autoType || '')
+    })
 })

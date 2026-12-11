@@ -38,7 +38,11 @@ document.addEventListener('DOMContentLoaded', () => {
         bt.style.display = 'block'
         noFavotiteDelete.style.display = 'none'
     }
-    else bt.style.display = 'none'
+    else {
+        bt.style.display = 'none'
+        document.querySelector('.abdul').style.display='none'
+    }
+
 })
 
 export function initFavotite(cars_) {

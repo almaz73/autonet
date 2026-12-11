@@ -10,7 +10,7 @@ import {
     acceptWithoutPhoto,
     getBrandRus
 } from '@/js/global-func.js'
-import {setExtention} from "@/js/filter/filter-ctrl-filling.js"
+import {setExtention, syncAutoTypeButtons, readSavedAutoType} from "@/js/filter/filter-ctrl-filling.js"
 import {showFilterEmpty, hasFilterCity} from "@/js/filter/emptyState.js"
 
 const countPerPage = 20
@@ -207,6 +207,16 @@ function FillFilterFromAddressBar(filterParams) {
     }
     setPriceOrder(filterParams['priceOrder'])
 
+    // тип авто: пусто — все, new — новые, used — с пробегом; адрес важнее запомненного выбора
+    const autoTypeParam = getUrlParam('autoType')
+    const savedAutoType = readSavedAutoType()
+    const autoType = autoTypeParam === 'new' || autoTypeParam === 'used' ? autoTypeParam : savedAutoType
+    if (autoType) filterParams.autoType = autoType
+    else delete filterParams.autoType
+    // SSR-витрина отрисована без запомненного фильтра — её нужно перезапросить
+    if (!autoTypeParam && savedAutoType) window.__autoTypeFilterApplied = true
+    syncAutoTypeButtons(autoType || '')
+
     // страница посадочной лежит последним сегментом: /cars/<city>/<фильтры>/<N>
     const landingPage = landing ? Number(landing.page) || 0 : null
     let offset = landingPage !== null
@@ -267,7 +277,7 @@ export async function fillCars(cars, ishandEvent_, filterParams, fill) {
 
     // Первая загрузка /cars: разметка уже отрисована сервером, не перерисовываем её.
     // Исключение — город из шапки: серверная витрина без него, нужен свежий запрос.
-    if (!ishandEvent && window.__carsSSR && !window.__carsHydrated && !window.__cityFilterApplied) {
+    if (!ishandEvent && window.__carsSSR && !window.__carsHydrated && !window.__cityFilterApplied && !window.__autoTypeFilterApplied) {
         window.__carsHydrated = true
         const ssrItems = acceptWithoutPhoto(window.__carsSSR.items || [])
         const ssrCars = prepareCars(ssrItems)

@@ -108,6 +108,7 @@ export function api_getList(params, callback) {
     if (params.milleageFrom) request += '&milleageFrom=' + params.milleageFrom
     if (params.milleageTo) request += '&milleageTo=' + params.milleageTo
     if (params.engineCapacity) request += '&engineCapacity=' + params.engineCapacity
+    if (params.autoType) request += '&autoType=' + params.autoType
 
     return withCache(request, callback, null) // ЗВ 10 минут авто не подменят
 }

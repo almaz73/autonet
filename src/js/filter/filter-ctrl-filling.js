@@ -22,6 +22,31 @@ export let setExtention = function (val) {
     getDatas()
 }
 
+// выбранный тип авто: '' — все, 'new' — новые, 'used' — с пробегом
+export function syncAutoTypeButtons(type) {
+    const active = type || ''
+    document.querySelectorAll('.auto-type-switch').forEach(switcher => {
+        switcher.dataset.active = active
+    })
+    document.querySelectorAll('.auto-type-button').forEach(button => {
+        button.classList.toggle('active', (button.dataset.autoType || '') === active)
+    })
+}
+
+// выбор «Все / Новые / С пробегом» запоминаем между заходами на главную и в каталог
+const AUTO_TYPE_KEY = 'AUTO_TYPE'
+
+export function readSavedAutoType() {
+    const value = localStorage.getItem(AUTO_TYPE_KEY)
+    return value === 'new' || value === 'used' ? value : ''
+}
+
+export function saveAutoType(type) {
+    const value = type === 'new' || type === 'used' ? type : ''
+    if (value) localStorage.setItem(AUTO_TYPE_KEY, value)
+    else localStorage.removeItem(AUTO_TYPE_KEY)
+}
+
 
 export const items = {}; // некоторые поля нужно запросить с обновляемой базы
 let items_memory = {}

@@ -1,7 +1,16 @@
 import {getUrlParam} from "@/js/global-func.js";
 import {api_getYearGap} from "@/js/apibase.js";
 
-const whiteFilter = `<div  class="filter-white">
+const whiteFilter = `<div class="filter-auto-type" id="filter_auto_type">
+    <div class="auto-type-switch" data-active="">
+        <span class="auto-type-switch__thumb"></span>
+        <button type="button" class="auto-type-button active" data-auto-type="">Все</button>
+        <button type="button" class="auto-type-button" data-auto-type="new">Новые</button>
+        <button type="button" class="auto-type-button" data-auto-type="used">С пробегом</button>
+    </div>
+</div>
+
+<div  class="filter-white">
 <div class="filter-white-back filter-fields">
         <div class="frame-filter__item">
             <span class='comb' data-placeholder='Марка' />

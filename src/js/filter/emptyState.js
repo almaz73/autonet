@@ -10,10 +10,10 @@ function createNode() {
 
     const link = document.createElement('a')
     link.href = 'javascript:void(0)'
-    link.textContent = 'сменить город'
+    link.textContent = 'Смените город'
     link.addEventListener('click', () => window.openCityPanel && window.openCityPanel())
 
-    node.append('В вашем городе фильтр ничего не нашел. Вы можете ', link, '.')
+    node.append('В этом городе пока нет подходящих вариантов. ', link, ' или сбросьте фильтры.')
     return node
 }
 

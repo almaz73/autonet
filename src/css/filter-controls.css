@@ -212,21 +212,137 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 9px 16px;
-    border: 1px solid var(--color-red);
-    border-radius: 7px;
+    padding: 13px 16px;
+    border: 1px solid #dcdcdc;
+    border-radius: 10px;
     background: #ffffff;
-    color: var(--color-red);
-    font-size: 14px;
+    color: #4a4a55;
+    font-size: 15px;
     font-weight: 600;
-    line-height: 125%;
+    line-height: 1.25;
     text-decoration: none;
-    transition: background 0.2s, color 0.2s;
+    transition: color 0.2s ease;
 }
 
+/* как невыбранный сегмент переключателя: краснеет только текст */
 .personal-filters-link__button:hover {
+    color: var(--color-red);
+}
+
+/* Тип авто: единый переключатель Все / Новые / С пробегом */
+.auto-type-switch {
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    /* строго равные сегменты: иначе «С пробегом» сжимает соседей и бегунок съезжает */
+    grid-auto-columns: minmax(0, 1fr);
+    max-width: 100%;
+    padding: 4px;
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 10px;
+}
+
+/* бегунок висит под кнопками и плавно едет по трём равным сегментам */
+.auto-type-switch__thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 7px;
     background: var(--color-red);
+    transition: transform 0.25s ease;
+    pointer-events: none;
+}
+
+.auto-type-switch[data-active="new"] .auto-type-switch__thumb {
+    transform: translateX(100%);
+}
+
+.auto-type-switch[data-active="used"] .auto-type-switch__thumb {
+    transform: translateX(200%);
+}
+
+.auto-type-switch .auto-type-button {
+    position: relative;
+    z-index: 1;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.25;
+    color: #4a4a55;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.auto-type-switch .auto-type-button.active {
     color: #ffffff;
+}
+
+.auto-type-switch .auto-type-button:hover {
+    color: var(--color-red);
+}
+
+.auto-type-switch .auto-type-button.active:hover {
+    color: #ffffff;
+}
+
+@media (max-width: 640px) {
+    /* на главной .filter имеет боковые поля 35px — частично занимаем их,
+       иначе трём подписям не хватает ширины и бегунок расходится с кнопкой */
+    .filter__controls > .auto-type-switch {
+        width: calc(100% + 40px);
+        max-width: none;
+        margin: 0 -20px;
+    }
+
+    .auto-type-switch .auto-type-button {
+        padding: 9px 4px;
+        font-size: 13px;
+    }
+
+    .personal-filters-link__button {
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 360px) {
+    .filter__controls > .auto-type-switch {
+        width: calc(100% + 56px);
+        margin: 0 -28px;
+    }
+
+    .auto-type-switch .auto-type-button {
+        padding: 9px 2px;
+        font-size: 12px;
+    }
+
+    .personal-filters-link__button {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+}
+
+/* строка над фильтром на /cars: переключатель и «Мои фильтры» */
+.filter-auto-type {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.filter-auto-type .personal-filters-link {
+    margin-bottom: 0;
+    /* при переносе на отдельную строку держим у правого края, как на десктопе */
+    margin-left: auto;
 }
 
 

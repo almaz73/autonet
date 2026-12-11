@@ -368,6 +368,12 @@
 .main__card-product--accordion .complect ul {
     columns: 2;
 }
+
+/* описание новых авто: сохраняем абзацы из фида */
+.main__card-product--accordion .complect__text {
+    white-space: pre-line;
+}
+
 @media  (max-width: 640px) {
     .main__card-product--accordion .complect ul {
         columns: 1;

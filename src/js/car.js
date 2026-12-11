@@ -128,7 +128,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     autoYear[0].innerHTML = autoYear[1].innerHTML = autoYear[1].innerHTML = res.yearReleased + ' год'
 
                     let autoMill = document.querySelectorAll('.auto-mill')
-                    autoMill[0].innerHTML = autoMill[1].innerHTML = formatterShowPrice(res.milleage) + ' км'
+                    const mileageText = Number(res.old) === 0 ? 'Новый' : formatterShowPrice(res.milleage) + ' км'
+                    autoMill[0].innerHTML = autoMill[1].innerHTML = mileageText
 
                     let autoEngine = document.querySelectorAll('.auto-engine')
                     autoEngine[0].innerHTML = autoEngine[1].innerHTML = (res.engineCapacity / 1000) + ' л / ' + res.enginePower + ' л.с / ' + res.engineType
@@ -171,11 +172,39 @@ document.addEventListener('DOMContentLoaded', () => {
                     })
                 }
 
-                /** комплектация*/
+                /** комплектация и дополнительная информация */
                 {
-                    let equipment = document.querySelector('#auto-equipment')
-                    equipment.innerHTML = []
-                    res.configuration && res.configuration.split(',').forEach(el => equipment.innerHTML += `<li>${el}</li>`)
+                    // запятые внутри скобок не разделяют опции: "(BAS, EBD)"
+                    const splitOptions = (value) => {
+                        const items = []
+                        let depth = 0
+                        let current = ''
+                        for (const char of String(value || '')) {
+                            if (char === '(') depth++
+                            else if (char === ')') depth = Math.max(0, depth - 1)
+                            if (char === ',' && depth === 0) {
+                                items.push(current)
+                                current = ''
+                                continue
+                            }
+                            current += char
+                        }
+                        items.push(current)
+                        return items.map(item => item.trim()).filter(Boolean)
+                    }
+                    const options = splitOptions(res.configuration)
+                    const fill = (list) => {
+                        if (!list) return
+                        list.innerHTML = ''
+                        options.forEach(item => {
+                            const li = document.createElement('li')
+                            li.textContent = item
+                            list.append(li)
+                        })
+                    }
+                    // у новых авто описание занимает «Доступно», опции уходят в «Комплектацию»
+                    if (res.description) fill(document.querySelector('#auto-extra-list'))
+                    else fill(document.querySelector('#auto-equipment'))
                 }
 
                 /** выбранные и сравниваемые*/

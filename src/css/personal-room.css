@@ -570,6 +570,7 @@ a.personal-card:hover {
     color: #3c4652;
     font-size: 15px;
     line-height: 1.5;
+    justify-self: center;
 }
 
 .personal-room-cta a {
