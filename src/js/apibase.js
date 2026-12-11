@@ -81,9 +81,9 @@ export function api_postEmailWithAttachement(params) {
 
 ////////////////////// ниже используем КЭШ //////////////////////////
 
-/*** Получение автомобилей по заданным фильтрам ***/
-export function api_getList(params, callback) {
-    let request = '/api/getList?limit=' + params.limit
+// фильтровые параметры общие для выдачи и для счётчика
+function filterQuery(params) {
+    let request = ''
     // if (params.brandId) request += '&brandId=' + params.brandId
     if (params.brand) request += '&brand=' + params.brand
     if (params.modelId) request += '&modelId=' + params.modelId
@@ -91,8 +91,6 @@ export function api_getList(params, callback) {
     if (Array.isArray(params.models)) {
         params.models.forEach(model => request += '&models=' + encodeURIComponent(model))
     }
-    if (params.offset) request += '&offset=' + params.offset
-    if (params.priceOrder !== null && params.priceOrder !== undefined) request += '&priceOrder=' + params.priceOrder
     if (params.city && params.city !== 'Все') request += '&city=' + params.city
     if (params.gearboxType) request += '&gearboxType=' + params.gearboxType
     if (params.engineType) request += '&engineType=' + params.engineType
@@ -110,7 +108,22 @@ export function api_getList(params, callback) {
     if (params.engineCapacity) request += '&engineCapacity=' + params.engineCapacity
     if (params.autoType) request += '&autoType=' + params.autoType
 
+    return request
+}
+
+/*** Получение автомобилей по заданным фильтрам ***/
+export function api_getList(params, callback) {
+    let request = '/api/getList?limit=' + params.limit + filterQuery(params)
+    if (params.offset) request += '&offset=' + params.offset
+    if (params.priceOrder !== null && params.priceOrder !== undefined) request += '&priceOrder=' + params.priceOrder
+
     return withCache(request, callback, null) // ЗВ 10 минут авто не подменят
+}
+
+/*** Только количество предложений по фильтрам (счётчик на главной) ***/
+export function api_getListCount(params, callback) {
+    const query = filterQuery(params)
+    return withCache('/api/getListCount' + (query ? '?' + query.slice(1) : ''), callback, 5)
 }
 
 export function api_getSpecials(city, callback) {

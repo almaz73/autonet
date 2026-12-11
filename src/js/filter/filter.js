@@ -1,5 +1,5 @@
 import {fill} from '@/js/filter/cards.js';
-import {api_getSpecials, api_getList, api_getLatestCarArrivials} from "@/js/apibase.js"
+import {api_getSpecials, api_getListCount, api_getLatestCarArrivials} from "@/js/apibase.js"
 import {
     prepareCars,
     declOfNum,
@@ -124,8 +124,8 @@ function getVitrina(ishandEvent) {
         let bt = document.querySelector('#set_filter')
         showPreloader(true, bt)
 
-        filterParams.limit = 20
-        api_getList(filterParams, res => {
+        // на главной из getList нужен только totalCount — берём лёгкий счётчик
+        api_getListCount(filterParams, res => {
             showPreloader(false, bt)
             declOfNum(res.totalCount, ['предложение', 'предложений', 'предложений'])
             carCountText(res.totalCount, filterParams.city)
