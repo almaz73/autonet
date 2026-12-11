@@ -1,11 +1,16 @@
 import {api_GetCarCount} from "@/js/apibase.js"
 import {brandSlug, eventBus, getUrlParam, globalValues} from "@/js/global-func.js"
+import {readSavedAutoType} from "@/js/filter/filter-ctrl-filling.js"
 
 const hasBrand = getUrlParam('brand');
 
 document.addEventListener('DOMContentLoaded', () => {
     let brands_dynamic = document.querySelector('#brands_dynamic')
     if (!brands_dynamic || hasBrand) return false
+
+    // на главной список марок разложен по вкладкам «Все / Новые / С пробегом»,
+    // переключает их фильтр, который стоит выше по странице
+    const hasTabs = Boolean(brands_dynamic.querySelector('[data-brand-type]'))
 
     let brandDatas = [
         {
@@ -382,51 +387,76 @@ document.addEventListener('DOMContentLoaded', () => {
     ]
 
 
-    function filler(arr) {
-        let txt = `<div class='list_brands'>`
-        arr.forEach((el, ind) => {
-            if (ind > 19) return false
-            txt += ` <div>
-              <a href='${el.url}'>
+    function brandRow(item) {
+        return ` <div>
+              <a href='${item.url}'>
                   <span class='icon'>
-                      <img src='${el.imgSrc}' alt='' class='d-block' loading='lazy'>
+                      <img src='${item.imgSrc}' alt='' class='d-block' loading='lazy'>
                   </span>
-                  <span class='text'>${el.text}</span>
-                  <span class='total'>${el.total}</span>
+                  <span class='text'>${item.text}</span>
+                  <span class='total'>${item.total}</span>
               </a>
           </div>`
+    }
+
+    function brandList(list, type) {
+        // вне главной вкладок нет: там остаётся один общий список
+        const attr = hasTabs ? ` data-brand-type='${type}'${type ? ' hidden' : ''}` : ''
+        return `<div class='list_brands'${attr}>`
+            + list.slice(0, 20).map(brandRow).join('')
+            + `</div>`
+    }
+
+    function currentAutoType() {
+        const fromUrl = getUrlParam('autoType')
+        if (fromUrl === 'new' || fromUrl === 'used') return fromUrl
+        return readSavedAutoType()
+    }
+
+    function syncBrandType(type) {
+        brands_dynamic.querySelectorAll('[data-brand-type]').forEach(list => {
+            list.hidden = (list.dataset.brandType || '') !== (type || '')
         })
-        txt += `</div>`
-        brands_dynamic.innerHTML = txt
+    }
+
+    function filler(lists) {
+        brands_dynamic.innerHTML = brandList(lists.all, '')
+            + (hasTabs ? brandList(lists.new, 'new') + brandList(lists.used, 'used') : '')
+        syncBrandType(currentAutoType())
     }
 
     eventBus.on('dataUpdated', filBrands); // событие загрузки всех комбобоксов из сервера
     function filBrands() {
-        let res = globalValues.brandsIds
-
-        let newList = []
-
-        for (let i = 0; i < res.length; i++) {
-            let brandName = res[i] && res[i].name.toUpperCase()
-            let brand = brandDatas.find(el => el.text === brandName)
-            let url
-
-            if (!brand) {
-                // console.log("%c Новый бренд = ","background: orange; color: black", "", res[i] && res[i].name)
-                // тоже нужно логировать
-            } else {
-                url = '/cars/' + brandSlug(brandName)
-            }
-
-            newList.push({
-                url: brand ? url : `/cars/${brandSlug(brandName)}`,
-                imgSrc: brand ? brand.imgSrc : "/st/icons/compare_cars.svg",
+        const res = globalValues.brandsIds || []
+        const mapped = res.map(row => {
+            const brandName = String(row.name || '').toUpperCase()
+            const brand = brandDatas.find(el => el.text === brandName)
+            return {
                 text: brandName,
-                total: res[i] && res[i].count
-            })
-        }
+                imgSrc: brand ? brand.imgSrc : "/st/icons/compare_cars.svg",
+                url: brand ? brand.url : `/cars/${brandSlug(brandName)}`,
+                count: Number(row.count) || 0,
+                newCount: Number(row.newCount) || 0,
+                usedCount: Number(row.usedCount) || 0,
+            }
+        })
 
-        filler(newList)
+        // у каждой вкладки — свой порядок и ссылка с фильтром типа
+        const top = (key, type) => mapped
+            .filter(el => el[key] > 0)
+            .sort((a, b) => b[key] - a[key])
+            .map(el => ({
+                text: el.text,
+                imgSrc: el.imgSrc,
+                total: el[key],
+                url: el.url + (type ? `?autoType=${type}` : '')
+            }))
+
+        filler({
+            all: top('count', ''),
+            new: top('newCount', 'new'),
+            used: top('usedCount', 'used'),
+        })
     }
 
 })

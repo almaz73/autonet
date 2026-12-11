@@ -141,7 +141,8 @@ export function api_getAutoByParams(brand, model, linkId, isSmallPhoto, callback
 
 /*** Получение кол-во автомобилей разбитых по бренду. Отсортировано от большего к меньшему ***/
 export function api_GetCarCount(callback) {
-    let request = '/api/getCarCount'
+    // types=1 — новый ключ кэша: в нём есть разбивка count/newCount/usedCount
+    let request = '/api/getCarCount?types=1'
     return withCache(request, callback, 5) // тут 5 минут только кешируем
 }
 

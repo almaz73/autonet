@@ -31,6 +31,10 @@ export function syncAutoTypeButtons(type) {
     document.querySelectorAll('.auto-type-button').forEach(button => {
         button.classList.toggle('active', (button.dataset.autoType || '') === active)
     })
+    // на главной у каждой вкладки свой список марок
+    document.querySelectorAll('[data-brand-type]').forEach(list => {
+        list.hidden = (list.dataset.brandType || '') !== active
+    })
 }
 
 // выбор «Все / Новые / С пробегом» запоминаем между заходами на главную и в каталог

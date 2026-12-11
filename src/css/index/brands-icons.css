@@ -11,6 +11,11 @@
     box-sizing: border-box;
 }
 
+/* у .list_brands свой display, поэтому hidden нужно продублировать */
+.list_brands[hidden] {
+    display: none;
+}
+
 .list_brands .d-block {
     width: 37px;
     height: 25px;
