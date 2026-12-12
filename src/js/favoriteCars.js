@@ -30,6 +30,7 @@ window.addFavorite = function (val) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('11 = ',11)
     let bt = document.querySelector('#noFavotite')
     let noFavotiteDelete = document.querySelector('#noFavotiteDelete')
     if (!bt) return false
@@ -38,11 +39,10 @@ document.addEventListener('DOMContentLoaded', () => {
         bt.style.display = 'block'
         noFavotiteDelete.style.display = 'none'
     }
-    else {
-        bt.style.display = 'none'
-        document.querySelector('.abdul').style.display='none'
-    }
+    else bt.style.display = 'none'
 
+    setTimeout(()=>document.querySelector('.abdul').style.display='none')
+    console.log('3333 = ',222222)
 })
 
 export function initFavotite(cars_) {
@@ -52,7 +52,7 @@ export function initFavotite(cars_) {
         if (favoriteButton) favoriteButton.classList.add('chosen')
     })
 
-    showPreloader(false)
+   // showPreloader(false)
 }
 
 function getFavoriteCars() {

@@ -2,7 +2,7 @@ import {brandSlug} from '@/js/global-func.js'
 import {loadCities} from '@/js/cities.js'
 
 export const MY_FILTERS_KEY = 'MyFilters'
-export const MY_FILTERS_LIMIT = 10
+export const MY_FILTERS_LIMIT = 7
 export const SUBSCRIPTIONS_KEY = 'MyFilterSubscriptions'
 
 const MONEY = new Intl.NumberFormat('ru-RU')

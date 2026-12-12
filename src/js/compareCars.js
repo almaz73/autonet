@@ -214,7 +214,11 @@ ${myComments[el.id]?myComments[el.id]:''}</textarea></td>`
             </tr>
             `
         if (cars.length === 0) {
-            compareDiv.innerHTML = '<div class="nodata">НЕТ ВЫБРАННЫХ АВТОМОБИЛЕЙ ДЛЯ СРАВНЕНИЯ</div>'
+            compareDiv.innerHTML = `<div class="nodata">
+                <div>НЕТ ВЫБРАННЫХ АВТОМОБИЛЕЙ ДЛЯ СРАВНЕНИЯ</div>
+                <div>Чтобы сравнить автомобили нажмите на звездочку 
+                    <img id="favoriteId_Z94C251BBSR713434" src="/st/icons/compare_cars.svg" alt=""> под фотками автомобилей  
+                    </div></div>`
             document.querySelector('#delete-all').style.display='none'
         }
     }
