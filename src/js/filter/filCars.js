@@ -222,6 +222,8 @@ function FillFilterFromAddressBar(filterParams) {
     const autoType = autoTypeParam === 'new' || autoTypeParam === 'used' ? autoTypeParam : savedAutoType
     if (autoType) filterParams.autoType = autoType
     else delete filterParams.autoType
+    // комбобоксы заполняются под этот срез
+    window.ssr_autoType = autoType || ''
     // SSR-витрина отрисована без запомненного фильтра — её нужно перезапросить
     if (!autoTypeParam && savedAutoType) window.__autoTypeFilterApplied = true
     syncAutoTypeButtons(autoType || '')

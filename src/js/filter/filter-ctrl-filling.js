@@ -51,9 +51,22 @@ export function saveAutoType(type) {
     else localStorage.removeItem(AUTO_TYPE_KEY)
 }
 
+// тип, под который сейчас заполняются комбобоксы: его выставляет SSR и переключатель
+function currentAutoType() {
+    const value = window.ssr_autoType
+    return value === 'new' || value === 'used' ? value : ''
+}
+
 
 export const items = {}; // некоторые поля нужно запросить с обновляемой базы
 let items_memory = {}
+
+// при перезаполнении словаря сохраняем уже выбранное значение, иначе подпись комбобокса сбросится
+function setItems(name, list) {
+    const previous = items[name]
+    list.value = previous && previous.value || ''
+    items[name] = list
+}
 items['Марка'] = [] //
 items['Марка'].value = ''; // тут будут выбранные значения
 items['Модель'] = ['Не выбрана марка '] //
@@ -215,9 +228,15 @@ export function restoreFullList(combName, listElem) {
 ///////////////////////////
 
 export function getModelList(brandName) {
+    const autoType = currentAutoType()
     let brand = globalValues.brandsIds.find(el => el.name.toUpperCase() === getBrandRus(brandName).toUpperCase())
-    brand && api_GetModelList(brand.brandId, res => {
-        items['Модель'] = res.map(el => el.name)
+    if (!brand) {
+        items['Модель'] = ['Неизвестный бренд']
+        return
+    }
+
+    api_GetModelList(brand.name, brand.brandId, autoType, res => {
+        setItems('Модель', res.map(el => el.name))
         items_memory = {}
         globalValues.modelsIds.push(...res)
 
@@ -231,30 +250,37 @@ export function getModelList(brandName) {
 
         fillFields('onlyModel')
     })
-
-    if (!brand) items['Модель'] = ['Неизвестный бренд']
 }
 
 
-function getDatas() {
-    showPreloader(true)
+// счётчик запросов: быстрое переключение типа не должно оставить списки от прошлого среза
+let dataRequestId = 0
+
+function getDatas(silent) {
+    const requestId = ++dataRequestId
+    const autoType = currentAutoType()
+    const countKey = autoType === 'new' ? 'newCount' : autoType === 'used' ? 'usedCount' : 'count'
+    if (!silent) showPreloader(true)
     clearGlobalValues()
+    items_memory = {}
 
     Promise.all([
         new Promise(resolve => {
             api_GetCarCount(res => {
-                if (!res.length) return false
+                if (!res.length) return resolve()
 
-                let newRes = res.filter(el => el.count)
+                // вкладкам главной нужны все марки с их счётчиками,
+                // а в комбобоксе — только марки, где есть авто выбранного типа
+                globalValues.brandsIds.push(...res.filter(el => Number(el.count) > 0))
+                setItems('Марка', res
+                    .filter(el => (Number(el[countKey]) || 0) > 0)
+                    .map(el => el.name))
 
-                items['Марка'] = newRes.map(el => el.name)
-                globalValues.brandsIds.push(...newRes)
-
-                let brand = getUrlParam('brand') || window.ssr_brandSearch || ''
+                let brand = getUrlParam('brand') || window.ssr_brandSearch || items['Марка'].value || ''
                 if (!brand) {
                     // /cars[/N]/<brand>[/<model>[/<city>]] — бренд первый нечисловой сегмент
                     const segs = location.pathname.split('/').slice(2).filter(part => part && !/^\d+$/.test(part))
-                    brand = getBrandRus(segs[0] || '')
+                    brand = segs[0] && segs[0] !== 'used' && segs[0] !== 'new' ? getBrandRus(segs[0]) : ''
                 }
                 if (brand) getModelList(brand)
 
@@ -262,45 +288,45 @@ function getDatas() {
             })
         }),
         new Promise(resolve => {
-            api_getCities(res => {
-                if (!res.length) return false
+            api_getCities(autoType, res => {
+                if (!res.length) return resolve()
                 if (!res.includes('Все')) res.unshift('Все')
-                items['Город'] = res
+                setItems('Город', res)
                 resolve()
             })
         }), extention && new Promise(resolve => {
-            api_getGearboxTypes(res => {
-                items['Тип КПП'] = res.map(el => el.title)
+            api_getGearboxTypes(autoType, res => {
+                setItems('Тип КПП', res.map(el => el.title))
                 globalValues.gearboxTypes.push(...res)
                 resolve()
             })
         }), extention && new Promise(resolve => {
-            api_getEngineTypes(res => {
-                items['Тип двигателя'] = res.map(el => el.title)
+            api_getEngineTypes(autoType, res => {
+                setItems('Тип двигателя', res.map(el => el.title))
                 globalValues.engineTypes.push(...res)
                 resolve()
             })
         }), extention && new Promise(resolve => {
-            api_getDriveTypes(res => {
-                items['Тип привода'] = res.map(el => el.title)
+            api_getDriveTypes(autoType, res => {
+                setItems('Тип привода', res.map(el => el.title))
                 globalValues.driveTypes.push(...res)
                 resolve()
             })
         }), extention && new Promise(resolve => {
-            api_getWheelTypes(res => {
-                items['Руль'] = res.map(el => el.title)
+            api_getWheelTypes(autoType, res => {
+                setItems('Руль', res.map(el => el.title))
                 globalValues.wheelTypes.push(...res)
                 resolve()
             })
         }), extention && new Promise(resolve => {
-            api_getBodyTypes(res => {
-                items['Тип кузова'] = res.map(el => el.title)
+            api_getBodyTypes(autoType, res => {
+                setItems('Тип кузова', res.map(el => el.title))
                 globalValues.bodyTypes.push(...res)
                 resolve()
             })
         }), extention && new Promise(resolve => {
-            api_getColorList(res => {
-                items['Цвет'] = res.map(el => el.title)
+            api_getColorList(autoType, res => {
+                setItems('Цвет', res.map(el => el.title))
                 globalValues.bodyColors.push(...res)
                 resolve()
             })
@@ -308,9 +334,15 @@ function getDatas() {
 
 
     ]).then(() => {
+        if (requestId !== dataRequestId) return // ответ устарел: тип уже переключили
         fillFields() // вот это должно сработать в конце
-        showPreloader(false)
+        if (!silent) showPreloader(false)
     }).catch(error => {
         console.error('Произошла ошибка:', error);
     });
+}
+
+// переключили «Все / Новые / С пробегом» — перечитываем словари комбобоксов
+export function refreshCombos() {
+    getDatas(true)
 }

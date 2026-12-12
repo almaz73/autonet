@@ -86,6 +86,7 @@ function filterQuery(params) {
     let request = ''
     // if (params.brandId) request += '&brandId=' + params.brandId
     if (params.brand) request += '&brand=' + params.brand
+    if (params.model) request += '&model=' + encodeURIComponent(params.model)
     if (params.modelId) request += '&modelId=' + params.modelId
     // посадочная модели фильтрует сразу по всему кластеру вариантов
     if (Array.isArray(params.models)) {
@@ -165,49 +166,55 @@ export function api_GetCarCount(callback) {
 //     return withCache(request, callback, 60) // дальше уже кеширование на час, редко обновляются
 // }
 
-/** Получение моделей автомобилей по бренду */
-export function api_GetModelList(brandId, callback) {
-    let request = '/api/getModelList?brandId=' + brandId
+/** Получение моделей автомобилей по бренду (для среза autoType — только модели с такими авто) */
+export function api_GetModelList(brand, brandId, autoType, callback) {
+    let request = '/api/getModelList?brand=' + encodeURIComponent(brand || '')
+    if (brandId) request += '&brandId=' + encodeURIComponent(brandId)
+    if (autoType) request += '&autoType=' + autoType
     return withCache(request, callback, 60)
 }
 
-export function api_getCities(callback) {
-    let request = '/api/getCities'
+// словари комбобоксов: с типом — только значения, которые встречаются у таких авто
+function autoTypeQuery(autoType) {
+    return autoType === 'new' || autoType === 'used' ? '?autoType=' + autoType : ''
+}
+
+export function api_getCities(autoType, callback) {
+    let request = '/api/getCities' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)
 }
 
-export function api_getGearboxTypes(callback) {
-    let request = '/api/getGearboxTypes'
+export function api_getGearboxTypes(autoType, callback) {
+    let request = '/api/getGearboxTypes' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)
 }
 
-export function api_getEngineTypes(callback) {
-    let request = '/api/getEngineTypes'
+export function api_getEngineTypes(autoType, callback) {
+    let request = '/api/getEngineTypes' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)
 }
 
-export function api_getDriveTypes(callback) {
-    let request = '/api/getDriveTypes'
+export function api_getDriveTypes(autoType, callback) {
+    let request = '/api/getDriveTypes' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)
 }
 
-export function api_getWheelTypes(callback) {
-    let request = '/api/getWheelTypes'
+export function api_getWheelTypes(autoType, callback) {
+    let request = '/api/getWheelTypes' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)
 }
 
-export function api_getBodyTypes(callback) {
-    let request = '/api/getBodyTypes'
+export function api_getBodyTypes(autoType, callback) {
+    let request = '/api/getBodyTypes' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)
 }
-
 export function api_getYearGap(callback) {
     let request = '/api/getYearGap'
     return withCache(request, callback, 60)
 }
 
-export function api_getColorList(callback) {
-    let request = '/api/getColorList'
+export function api_getColorList(autoType, callback) {
+    let request = '/api/getColorList' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)
 }
 

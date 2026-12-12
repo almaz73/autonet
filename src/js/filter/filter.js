@@ -13,7 +13,7 @@ import {
     getUrlParam
 } from '@/js/global-func.js'
 import {fillCars, clearAddressBarCombValues} from '@/js/filter/filCars.js'
-import {getModelList, setExtention, items, syncAutoTypeButtons, readSavedAutoType, saveAutoType} from '@/js/filter/filter-ctrl-filling.js'
+import {getModelList, setExtention, refreshCombos, items, syncAutoTypeButtons, readSavedAutoType, saveAutoType} from '@/js/filter/filter-ctrl-filling.js'
 import {loadCities, resolveSelectedCity} from '@/js/cities.js'
 import {showFilterEmpty, hasFilterCity} from '@/js/filter/emptyState.js'
 import {tyresForList} from "@/js/global-constants.js";
@@ -47,7 +47,8 @@ export function filter_changed(items, name) {
     if (name === 'Модель') {
         let model = globalValues.modelsIds.find(el => el.name === items[name].value)
         if (model) {
-            filterParams['modelId'] = model.id
+            // у новых авто раздел каталога не заполнен — фильтруем по названию модели
+            filterParams['modelId'] = model.id && filterParams.autoType !== 'new' ? model.id : ''
             filterParams['model'] = model.name
             // выбрана конкретная модель — кластер прошлой посадочной больше не нужен
             filterParams['models'] = []
@@ -108,10 +109,13 @@ export function setAutoType(type) {
     const value = type === 'new' || type === 'used' ? type : ''
     if (value) filterParams.autoType = value
     else delete filterParams.autoType
+    // у новых авто section не заполнен — фильтр по модели идёт по названию
+    if (value) filterParams.modelId = ''
     saveAutoType(value)
     syncAutoTypeButtons(value)
     window.ssr_autoType = value
     updateAutoTypePath(value)
+    refreshCombos()
     getVitrina('ishandEvent')
 }
 
@@ -204,6 +208,7 @@ async function bootFilter() {
         const urlAutoType = getUrlParam('autoType')
         const autoType = urlAutoType === 'new' || urlAutoType === 'used' ? urlAutoType : readSavedAutoType()
         if (autoType) filterParams.autoType = autoType
+        window.ssr_autoType = autoType || ''
         syncAutoTypeButtons(autoType)
     }
     getVitrina()
@@ -243,7 +248,8 @@ function buildCarsUrl() {
     const params = new URLSearchParams()
     // модель отправляем id в query: сервер сам решит, тянуть ли её в путь посадочной.
     // в путь модель попадает только если id не нашёлся в разделах
-    let modelId = filterParams.modelId
+    // у новых авто раздела нет — фильтр по названию, поэтому modelId не отправляем
+    let modelId = filterParams.autoType === 'new' ? '' : filterParams.modelId
     if (!modelId && filterParams.model) {
         const model = globalValues.modelsIds.find(el => el.name === filterParams.model)
         if (model) modelId = model.id
@@ -381,9 +387,12 @@ window.clearFilter = function () {
     filterParams = onCarsPage ? {limit: 20, offset: 0, priceOrder: false} : {limit: 20, offset: 0}
     priceOrderState = onCarsPage ? false : null
     setPriceOrder(priceOrderState)
+    window.ssr_autoType = ''
     syncAutoTypeButtons('')
     saveAutoType('')
     getVitrina(onCarsPage ? 'reset' : undefined)
+    // на главной setExtention внутри getVitrina уже перечитает словари
+    if (onCarsPage) refreshCombos()
     clearAddressBarCombValues()
     eventBus.emit('dataUpdated', {});
     resetFilterControls()
