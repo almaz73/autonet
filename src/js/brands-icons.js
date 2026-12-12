@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 text: el.text,
                 imgSrc: el.imgSrc,
                 total: el[key],
-                url: el.url + (type ? `?autoType=${type}` : '')
+                url: el.url + (type ? `/${type}` : '')
             }))
 
         filler({

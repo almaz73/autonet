@@ -19,7 +19,11 @@ function getLinkSPA(pages) {
     const brand = window.ssr_brandSlug ? '/' + window.ssr_brandSlug : ''
     const model = window.ssr_modelSlug ? '/' + window.ssr_modelSlug : ''
     const city = window.ssr_citySlug ? '/' + window.ssr_citySlug : ''
-    return `/cars${pages ? '/' + pages : ''}${brand}${model}${city}`
+    // тип авто на каталоге живёт в пути; на посадочной остаётся в query (см. tail ниже)
+    const autoType = window.ssr_autoType === 'new' || window.ssr_autoType === 'used'
+        ? '/' + window.ssr_autoType
+        : ''
+    return `/cars${pages ? '/' + pages : ''}${brand}${model}${city}${autoType}`
 }
 
 export function preparePager0 (pages) {
@@ -98,6 +102,8 @@ export function preparePagerSPA(params, pages) {
         window.ssr_cityName = ''
     }
     window.ssr_brandSlug = brandSlugValue
+    // тип авто для ссылок пейджера: на каталоге он сегмент пути, на посадочной — query
+    window.ssr_autoType = params.autoType === 'new' || params.autoType === 'used' ? params.autoType : ''
     // на фильтровой посадочной часть фильтров уже выражена путём — в query их не дублируем.
     // если пользователь изменил эти фильтры, посадочная больше не описывает выборку:
     // весь набор уходит в query, а пейджер — на /cars
@@ -134,7 +140,8 @@ export function preparePagerSPA(params, pages) {
     if (params.milleageFrom) tail += '&milleageFrom=' + params.milleageFrom
     if (params.milleageTo) tail += '&milleageTo=' + params.milleageTo
     if (params.engineCapacity) tail += '&engineCapacity=' + params.engineCapacity
-    if (params.autoType) tail += '&autoType=' + params.autoType
+    // на посадочной тип остаётся query: в пути там уже город/кузов/цена
+    if (params.autoType && window.ssr_landing) tail += '&autoType=' + params.autoType
 
 
     if (!tail.includes('?')) {

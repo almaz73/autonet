@@ -25,14 +25,23 @@ export function clearAddressBarCombValues() {
     combValuesForAfterUpdate.length = 0
 }
 
+// тип авто в пути: /cars/used, /cars/kia/used, /cars/2/kia/used
+function autoTypeFromPath() {
+    if (window.ssr_landing) return ''
+    const last = location.pathname.split('/').filter(Boolean).pop()
+    return last === 'new' || last === 'used' ? last : ''
+}
+
 /* Заполнение фильтр дюнными по адресной строке FROM SERVER */
 function FillFilterFromAddressBar(filterParams) {
     // заполнение фильтра по параметрам адресной строки
     // на фильтровой посадочной сегменты пути — это город/кузов/цена, а не бренд и модель
     const landing = window.ssr_landing
+    // последний сегмент пути может быть типом авто — для бренда/модели он не считается
+    const pathSegments = location.pathname.replace(/\/(?:used|new)\/?$/, '').split('/')
     let brand = getUrlParam('brand')
     // сервер уже нормализовал бренд из пути: «vaz-lada» → «ВАЗ (LADA)»
-    if (!brand && !landing) brand = window.ssr_brandDbName || getBrandRus(location.pathname.split('/')[3])
+    if (!brand && !landing) brand = window.ssr_brandDbName || getBrandRus(pathSegments[3])
     if (brand) {
         filterParams['brand'] = brand
         setCombName('Марка', brand)
@@ -40,7 +49,7 @@ function FillFilterFromAddressBar(filterParams) {
 
     const modelId = getUrlParam('modelId')
     let model = getUrlParam('model')
-    if (!model && !landing) model = window.ssr_modelName || location.pathname.split('/')[4] || location.pathname.split('/')[3]
+    if (!model && !landing) model = window.ssr_modelName || pathSegments[4] || pathSegments[3]
     // посадочная модели фильтрует не по одному разделу, а по всему кластеру («Rio» + «Rio X-Line»)
     if (Array.isArray(window.ssr_models) && window.ssr_models.length) filterParams.models = window.ssr_models
     if (modelId) {
@@ -208,7 +217,7 @@ function FillFilterFromAddressBar(filterParams) {
     setPriceOrder(filterParams['priceOrder'])
 
     // тип авто: пусто — все, new — новые, used — с пробегом; адрес важнее запомненного выбора
-    const autoTypeParam = getUrlParam('autoType')
+    const autoTypeParam = getUrlParam('autoType') || autoTypeFromPath()
     const savedAutoType = readSavedAutoType()
     const autoType = autoTypeParam === 'new' || autoTypeParam === 'used' ? autoTypeParam : savedAutoType
     if (autoType) filterParams.autoType = autoType

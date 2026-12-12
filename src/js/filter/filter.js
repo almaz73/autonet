@@ -89,6 +89,20 @@ export function filter_changed_text(type, val) {
     getVitrina('ishandEvent')
 }
 
+// тип авто канонически живёт последним сегментом пути: /cars/kia/used, /cars/2/kia/used.
+// владельцы фильтровых посадочных тип в пути не поддерживают — там остаётся query
+function updateAutoTypePath(value) {
+    const onCars = location.pathname === '/cars' || location.pathname.startsWith('/cars/')
+    if (!onCars || window.ssr_landing) return
+    const base = location.pathname.replace(/\/(?:used|new)\/?$/, '')
+    const target = base + (value ? '/' + value : '')
+    if (target === location.pathname) return
+    const params = new URLSearchParams(location.search)
+    params.delete('autoType')
+    const query = params.toString()
+    history.replaceState(null, '', target + (query ? '?' + query : ''))
+}
+
 // тип авто из кнопок «Все / Новые / С пробегом»
 export function setAutoType(type) {
     const value = type === 'new' || type === 'used' ? type : ''
@@ -96,6 +110,8 @@ export function setAutoType(type) {
     else delete filterParams.autoType
     saveAutoType(value)
     syncAutoTypeButtons(value)
+    window.ssr_autoType = value
+    updateAutoTypePath(value)
     getVitrina('ishandEvent')
 }
 
@@ -248,12 +264,13 @@ function buildCarsUrl() {
     if (filterParams.milleageFrom) params.set('milleageFrom', filterParams.milleageFrom)
     if (filterParams.milleageTo) params.set('milleageTo', filterParams.milleageTo)
     if (filterParams.engineCapacity) params.set('engineCapacity', filterParams.engineCapacity)
-    if (filterParams.autoType) params.set('autoType', filterParams.autoType)
     if (filterParams.priceOrder !== null && filterParams.priceOrder !== undefined) params.set('priceOrder', filterParams.priceOrder)
 
     const brand = filterParams.brand || filterParams['Марка']
     let path = brand ? '/' + brandSlug(brand) : ''
     if (path && filterParams.model && !modelId) path += '/' + brandSlug(filterParams.model)
+    // тип авто — сегментом пути, как в канонических ссылках каталога
+    if (filterParams.autoType) path += '/' + filterParams.autoType
     const query = params.toString()
     return '/cars' + path + (query ? '?' + query : '')
 }

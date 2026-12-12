@@ -209,6 +209,9 @@ export async function describeFilter(url) {
     const parsed = new URL(url, location.origin)
     const segments = parsed.pathname.split('/').filter(Boolean)
     const path = segments[0] === 'cars' ? segments.slice(1) : segments
+    // тип авто канонически лежит последним сегментом пути: /cars/kia/used
+    const lastSegment = path[path.length - 1]
+    const pathAutoType = lastSegment === 'used' || lastSegment === 'new' ? path.pop() : ''
     const details = []
     const state = {cityMentioned: false, cityQueryName: ''}
 
@@ -236,6 +239,9 @@ export async function describeFilter(url) {
     }
 
     describeQuery(parsed.searchParams, details, state)
+
+    const autoTypeText = pathAutoType === 'new' ? 'новые автомобили' : pathAutoType === 'used' ? 'с пробегом' : ''
+    if (autoTypeText && !details.includes(autoTypeText)) details.push(autoTypeText)
 
     return {
         url: parsed.pathname + parsed.search,
