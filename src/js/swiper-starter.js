@@ -17,8 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => swiperSection.classList.remove('rotated'))
             window.toBig()
         }
-        if (e.key === 'ArrowRight') swiper.slideNext()
-        if (e.key === 'ArrowLeft') swiper.slidePrev()
+        if (e.key === 'ArrowRight') { swiper.slideNext(); swiper.autoplay.start() }
+        if (e.key === 'ArrowLeft') { swiper.slidePrev(); swiper.autoplay.start() }
     });
 
 })
@@ -30,6 +30,22 @@ export function updateSwipper() {
     if (swiper) swiper.update()
 }
 
+// Карусель листается сама, но наведение или клик по баннеру (фото) её выключают.
+// Стрелки влево/вправо снова включают автопрокрутку.
+function bindAutoplayControl(sw) {
+    sw.autoplay.start()
+
+    sw.el.addEventListener('mouseenter', () => sw.autoplay.stop())
+    sw.el.addEventListener('click', (event) => {
+        if (event.target.closest('.swiper-button-next, .swiper-button-prev')) return
+        sw.autoplay.stop()
+    })
+
+    const start = () => sw.autoplay.start()
+    if (sw.navigation?.nextEl) sw.navigation.nextEl.addEventListener('click', start)
+    if (sw.navigation?.prevEl) sw.navigation.prevEl.addEventListener('click', start)
+}
+
 export function initSwipper() {
     if (isCarPage && (swiper || isInited)) return false
     isInited = true
@@ -37,10 +53,8 @@ export function initSwipper() {
     let params = {
         spaceBetween: 30,
         loop: true,
-        autoplay: {delay: 6000, disableOnInteraction: false},
-        pauseOnMouseEnter: true, // Пауза при наведении мыши
+        autoplay: {delay: 6000},
         waitForTransition: true, // Ждать завершения анимации
-        disableOnInteraction: true, // Продолжить автоплей после свайпа
         autoHeight: true,
         centeredSlides: true,
         pagination: {
@@ -51,11 +65,6 @@ export function initSwipper() {
             nextEl: '.swiper-button-next',
             prevEl: '.swiper-button-prev'
         },
-        on: {
-            init() {
-                if (!isCarPage) this.autoplay.start()
-            }
-        },
         effect: 'fade',
         fadeEffect: {
             crossFade: true // Предыдущий слайд плавно исчезает одновременно с появлением нового
@@ -65,7 +74,11 @@ export function initSwipper() {
 
     function ewcursiveWaitswiper() {
         swiper = new Swiper('.mySwiper', params)
-        if (!swiper) setTimeout(ewcursiveWaitswiper, 730)
+        if (!swiper) {
+            setTimeout(ewcursiveWaitswiper, 730)
+            return
+        }
+        bindAutoplayControl(swiper)
     }
 
     setTimeout(ewcursiveWaitswiper, 4000)
