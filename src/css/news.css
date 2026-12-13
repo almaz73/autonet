@@ -93,3 +93,49 @@
 .news-page > .content{
     margin: 2rem 0 4rem;
 }
+
+/* блог: разделы над списком статей */
+.blog-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    margin: 1.5rem 0 2rem;
+}
+
+.blog-tabs a {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #f7f7f7;
+    color: #000;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.blog-tabs a.active {
+    background: #e32136;
+    color: #fff;
+}
+
+.blog-tabs .total {
+    opacity: 0.6;
+    margin-left: 2px;
+}
+
+/* карточки авто внутри страницы статьи не должны наследовать стили обложки */
+.news-page .cards img {
+    width: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+}
+
+.blog-catalog-links {
+    margin: 2rem auto 1rem;
+}
+
+.blog-related {
+    margin: 2rem auto;
+}
+
+.blog-more {
+    margin: 1.5rem auto 3rem;
+}
