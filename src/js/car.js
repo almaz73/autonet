@@ -105,16 +105,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     autoName = document.querySelectorAll('.auto-name')
                     autoName[0].innerHTML = autoName[1].innerHTML = autoName[2].innerHTML = (res.brand || '') + ' ' + (res.model || '') + ', ' + (res.yearReleased || '')
 
+                    // крошки ведут в срез самой карточки: тип из пути важнее запомненного «все/новые/с пробегом»
+                    const crumbIsNew = Number(res.old) === 0
+                    const crumbTypeSuffix = crumbIsNew ? '/new' : '/used'
+                    const brandBase = '/cars/' + brandSlug(res.brand)
+
                     let brandLink = document.querySelector('#auto-brand-link')
-                    const brandUrl = '/cars/' + brandSlug(res.brand)
                     if (brandLink) {
-                        brandLink.href = brandUrl
-                        brandLink.innerHTML = `Автомобили ${res.brand} с пробегом`
+                        brandLink.href = brandBase + crumbTypeSuffix
+                        brandLink.innerHTML = crumbIsNew
+                            ? `Новые автомобили ${res.brand}`
+                            : `Автомобили ${res.brand} с пробегом`
                     }
 
                     let modelLink = document.querySelector('#auto-model-link')
                     if (modelLink && res.model) {
-                        modelLink.href = `${brandUrl}/${brandSlug(res.model)}`
+                        modelLink.href = `${brandBase}/${brandSlug(res.model)}${crumbTypeSuffix}`
                         modelLink.innerHTML = `${res.brand} ${res.model}`
                     }
 
