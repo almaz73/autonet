@@ -4,9 +4,25 @@ import {preparePager} from '@/js/pagination.js'
 
 let cards = document.querySelector('cards');
 
+// размер слота под фото повторяет сетку: 4 колонки, 2 колонки или одна
+function cardSizes() {
+    if (!cards) return '(max-width: 660px) 100vw, 50vw'
+    if (cards.classList.contains('dot8')) return '(max-width: 660px) 100vw, 25vw'
+    if (cards.classList.contains('dot1')) return '100vw'
+    return '(max-width: 660px) 100vw, 50vw'
+}
+
 function createNode(item, N) {
     let txt
     if (!isNaN(N)) {
+        // у заглушки nophoto нет _big — srcset не строим
+        const small = item.images && item.images[0] ? item.images[0] : '/st/photo/nophoto.webp'
+        const big = small.endsWith('_small.webp') ? small.replace(/_small\.webp$/, '_big.webp') : ''
+        // размеры знаем только у фото витрины и заглушки; у шин оставляем как было
+        const dims = big ? 'width="600" height="400"' : (small.endsWith('nophoto.webp') ? 'width="630" height="420"' : '')
+        const sizeAttrs = big
+            ? `srcset="${small} 600w, ${big} 1200w" sizes="${cardSizes()}" ${dims}`
+            : dims
         // удалённое авто не ведём на редирект: показываем пометку и гасим ссылку карточки
         const linkAttrs = item.deleted
             ? `href="javascript:void(0)" onclick="return false"`
@@ -15,7 +31,7 @@ function createNode(item, N) {
               <div class='cart__slide'>
                   <span class='dark-fon'></span>
                   <div class="fast_show">Быстрый просмотр</div>
-                  ${!item.deleted ? (`<img class='photo' alt="${item.name}, ${item.yearReleased}" loading="lazy" decoding="async"><div class='cart__blank'>${item.address}</div>` +
+                  ${!item.deleted ? (`<img class='photo' alt="${item.name}, ${item.yearReleased}" src="${small}" ${sizeAttrs} ${N === 1 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"><div class='cart__blank'>${item.address}</div>` +
             "<div class='field'><div class='red'></div></div>") : "<div style='margin:0 40px'> <br><br><br>☹ <br><br>АВТОМОБИЛЬ <br>СНЯТ <br>С ПРОДАЖИ </div>"}
               </div>
               <a class="big_link" 
@@ -85,6 +101,13 @@ function galeryEvents(id, images) {
 
     if (!photo) return false
 
+    // при наличии srcset браузер игнорирует смену src — для галереи по наведению убираем его
+    const swapPhoto = src => {
+        photo.removeAttribute('srcset')
+        photo.removeAttribute('sizes')
+        photo.src = src
+    }
+
     photo.src = images[0];
     photo.onerror = () => photo.src = '/st/photo/tmp_auto.webp'
 
@@ -96,10 +119,10 @@ function galeryEvents(id, images) {
             photo.style.opacity = '0'; // мигаем
             setTimeout(() => {
                 photo.style.opacity = '1';
-                photo.src = '/st/photo/tmp_auto.webp '
-                photo.src = images[z];// Новая картинка
+                swapPhoto('/st/photo/tmp_auto.webp ')
+                swapPhoto(images[z]);// Новая картинка
             }, 73);
-            photo.onerror = () => photo.src = '/st/photo/tmp_auto.webp '
+            photo.onerror = () => swapPhoto('/st/photo/tmp_auto.webp ')
             z_zona = z
         }
         red.style.left = z * 20 + '%';
@@ -113,7 +136,7 @@ function galeryEvents(id, images) {
         else i--;
         if (i > 4) i = 4;
         if (i < 0) i = 0;
-        photo.src = images[i];
+        swapPhoto(images[i]);
         red.style.left = i * 20 + '%';
     });
     gallery.addEventListener('click', () => {
