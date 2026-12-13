@@ -255,8 +255,6 @@ function buildCarsUrl() {
         if (model) modelId = model.id
     }
     if (modelId) params.set('modelId', modelId)
-    // «Все» — отсутствие фильтра по городу, а не город; в адресе город — латиницей
-    if (filterParams.city && filterParams.city !== 'Все') params.set('city', citySlug(filterParams.city))
     if (filterParams.gearboxType) params.set('gearboxType', filterParams.gearboxType)
     if (filterParams.engineType) params.set('engineType', filterParams.engineType)
     if (filterParams.driveType) params.set('driveType', filterParams.driveType)
@@ -273,8 +271,20 @@ function buildCarsUrl() {
     if (filterParams.priceOrder !== null && filterParams.priceOrder !== undefined) params.set('priceOrder', filterParams.priceOrder)
 
     const brand = filterParams.brand || filterParams['Марка']
-    let path = brand ? '/' + brandSlug(brand) : ''
-    if (path && filterParams.model && !modelId) path += '/' + brandSlug(filterParams.model)
+    // «Все» — отсутствие фильтра по городу, а не город; в адресе город — латиницей
+    let cityForPath = filterParams.city && filterParams.city !== 'Все' ? citySlug(filterParams.city) : ''
+    let path = ''
+    if (brand) {
+        // город + марка без модели — городской срез марки, город впереди
+        if (cityForPath && !filterParams.model) {
+            path = '/' + cityForPath + '/' + brandSlug(brand)
+            cityForPath = ''
+        } else {
+            path = '/' + brandSlug(brand)
+            if (filterParams.model && !modelId) path += '/' + brandSlug(filterParams.model)
+        }
+    }
+    if (cityForPath) params.set('city', cityForPath)
     // тип авто — сегментом пути, как в канонических ссылках каталога
     if (filterParams.autoType) path += '/' + filterParams.autoType
     const query = params.toString()
