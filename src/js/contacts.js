@@ -209,14 +209,17 @@ const openDealerMap = async (dealer) => {
 const start = async () => {
     if (!listEl) return
 
-    listEl.innerHTML = '<p class="dealer-empty">Загрузка…</p>'
+    // список уже отрисован на сервере: не заменяем его заглушкой и не перерисовываем,
+    // иначе страница прыгает; данные API нужны только для поиска и карты
+    const hasServerList = listEl.dataset.ssr === '1'
+    if (!hasServerList) listEl.innerHTML = '<p class="dealer-empty">Загрузка…</p>'
 
     try {
         dealers = await loadDealers()
-        render()
+        if (!hasServerList) render()
     } catch (error) {
         console.error(error)
-        listEl.innerHTML = '<p class="dealer-empty">Не удалось загрузить список дилерских центров.</p>'
+        if (!hasServerList) listEl.innerHTML = '<p class="dealer-empty">Не удалось загрузить список дилерских центров.</p>'
         return
     }
 
