@@ -1,5 +1,6 @@
-// Главная и документы должны рендериться сервером (SSR): статические index.html
-// перехватывают их на nginx, и посетители не видят данные из базы.
+// Главная, документы, каталог и старая карточка авто должны обрабатываться сервером (SSR):
+// статические index.html/car.html перехватывают их на nginx.
+// /cars/car.html с прежнего сайта должен отдавать 410 через legacyCarPage.
 import fs from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -11,6 +12,12 @@ const targets = [
     // документы рендерятся SSR из таблицы documents
     path.join(root, 'dict', 'documents', 'index.html'),
     path.resolve(root, '..', 'front', 'documents', 'index.html'),
+    // каталог рендерится SSR: /cars/ не должен отдаваться статическим index.html
+    path.join(root, 'dict', 'cars', 'index.html'),
+    path.resolve(root, '..', 'front', 'cars', 'index.html'),
+    // устаревшие ссылки /cars/car.html?id=... отдают 410 в роутере
+    path.join(root, 'dict', 'cars', 'car.html'),
+    path.resolve(root, '..', 'front', 'cars', 'car.html'),
 ]
 
 for (const file of targets) {
