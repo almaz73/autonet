@@ -172,7 +172,11 @@ function bindTypeViews() {
     })
 }
 
-export function fill(cars, currentCars, totalPages) {
+function createSectionTitle(text) {
+    cards.innerHTML += `<h2 class="cards__section-title">${text}</h2>`
+}
+
+export function fill(cars, currentCars, totalPages, split) {
     cards = document.querySelector('cards');
 
     window.compareCars = currentCars
@@ -180,11 +184,31 @@ export function fill(cars, currentCars, totalPages) {
     if (!cards) return false
     cards.innerHTML = ''
 
-    cars.forEach((el, i) => {
-        createNode(el, i + 1)
-        if (i === 2 && (location.pathname !== '/personal/favorite-cars/')) createNode(null, 'abdul')
-        if (i === 0 && (location.pathname !== '/')) createNode(null, 'swiper_buy')
-    }); // прикручиваем html
+    if (split) {
+        const newCars = cars.slice(0, split.newCount)
+        const usedCars = cars.slice(split.newCount)
+        let idx = 0
+        if (newCars.length) {
+            createSectionTitle('Новые автомобили')
+            newCars.forEach((el, i) => {
+                createNode(el, ++idx)
+                if (i === 0 && (location.pathname !== '/')) createNode(null, 'swiper_buy')
+            })
+        }
+        if (usedCars.length) {
+            createSectionTitle('Автомобили с пробегом')
+            usedCars.forEach((el, i) => {
+                createNode(el, ++idx)
+                if (i === 0) createNode(null, 'abdul')
+            })
+        }
+    } else {
+        cars.forEach((el, i) => {
+            createNode(el, i + 1)
+            if (i === 2 && (location.pathname !== '/personal/favorite-cars/')) createNode(null, 'abdul')
+            if (i === 0 && (location.pathname !== '/')) createNode(null, 'swiper_buy')
+        }); // прикручиваем html
+    }
 
     if (!cars.length) {
         cards.innerHTML += `<abdul></abdul>`
@@ -209,12 +233,12 @@ export function fill(cars, currentCars, totalPages) {
  * Гидратация серверной разметки: DOM уже на месте, навешиваем только события.
  * Перерисовка здесь дала бы layout shift.
  */
-export function hydrate(cars, currentCars, totalPages) {
+export function hydrate(cars, currentCars, totalPages, split) {
     cards = document.querySelector('cards');
 
     window.compareCars = currentCars
     window.favorCars = cars
-    if (!cards || !cards.querySelector('.cart')) return fill(cars, currentCars, totalPages)
+    if (!cards || !cards.querySelector('.cart')) return fill(cars, currentCars, totalPages, split)
 
     if (!window.isSPAquestion) preparePager(totalPages)
     initChosen()

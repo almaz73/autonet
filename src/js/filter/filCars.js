@@ -13,8 +13,39 @@ import {
 import {setExtention, syncAutoTypeButtons, readSavedAutoType} from "@/js/filter/filter-ctrl-filling.js"
 import {showFilterEmpty, hasFilterCity} from "@/js/filter/emptyState.js"
 
-const countPerPage = 20
+export const countPerPage = 14
+const sectionCount = Math.floor(countPerPage / 2)
 const combValuesForAfterUpdate = []
+
+function fetchCarList(params) {
+    return new Promise(resolve => {
+        api_getList(params, res => resolve(res && Array.isArray(res.items) ? res : {items: [], totalCount: 0}))
+    })
+}
+
+function normalizeList(res) {
+    res.totalCount = res.totalCount || 0
+    res.items = acceptWithoutPhoto(res.items || [])
+    return res
+}
+
+// заголовок витрины зависит от выбранного типа авто: все / новые / с пробегом
+export function updateVitrinaHeading(autoType, brand = '', model = '', city = '') {
+    const title = document.querySelector('#vitrina_name')
+    if (!title || window.ssr_landing || window.ssr_modelSlug) return
+    const base = autoType === 'new'
+        ? 'Новые автомобили'
+        : autoType === 'used'
+            ? 'Автомобили с пробегом'
+            : 'Автомобили'
+    const name = [brand, model].filter(Boolean).join(' ')
+    if (!name) {
+        title.textContent = base
+        return
+    }
+    const cityText = city && city !== 'Все' ? ` (город ${city})` : ''
+    title.textContent = `${base} ${name}${cityText}`
+}
 let ishandEvent
 let extention = false //  Есть ли выбранные элементы в параметрах адреса
 let Cache_serv = localStorage.getItem('CACHE_SERV')
@@ -231,8 +262,8 @@ function FillFilterFromAddressBar(filterParams) {
     // страница посадочной лежит последним сегментом: /cars/<city>/<фильтры>/<N>
     const landingPage = landing ? Number(landing.page) || 0 : null
     let offset = landingPage !== null
-        ? landingPage * 20
-        : (+location.pathname.split('/')[2] || 0) * 20
+        ? landingPage * countPerPage
+        : (+location.pathname.split('/')[2] || 0) * countPerPage
 
     if (offset < 0) offset = 0
     filterParams['offset'] = offset
@@ -292,9 +323,10 @@ export async function fillCars(cars, ishandEvent_, filterParams, fill) {
         window.__carsHydrated = true
         const ssrItems = acceptWithoutPhoto(window.__carsSSR.items || [])
         const ssrCars = prepareCars(ssrItems)
-        const totalPages = Math.ceil((window.__carsSSR.totalCount || 0) / countPerPage)
+        const totalPages = window.__carsSSR.pageTotal || Math.ceil((window.__carsSSR.totalCount || 0) / countPerPage)
+        window.__carsPageTotal = totalPages
 
-        hydrate(ssrCars, ssrItems, totalPages)
+        hydrate(ssrCars, ssrItems, totalPages, window.__carsSSR.split || null)
         carCountText(window.__carsSSR.totalCount || 0, filterParams.city)
 
         if (filterParams['brand']) {
@@ -313,16 +345,68 @@ export async function fillCars(cars, ishandEvent_, filterParams, fill) {
 
     filterParams.limit = countPerPage
 
-    if (window.clearAllFilter) filterParams = {limit: 20}
+    if (window.clearAllFilter) filterParams = {limit: countPerPage}
     if (filterParams.offset && ishandEvent) filterParams.offset = 0
 
+    const updateCatalogChrome = () => {
+        showPreloader(false, bt)
+        carCountText(totalCount, filterParams.city)
+        if (ishandEvent || filterParams['brand'] || filterParams.city) {
+            let fw = document.querySelector('.filter-white')
+            let brands = document.getElementById('brands_dynamic')
+            if (brands) brands.style.display = 'none'
+            if (fw) fw.style.marginBottom = 0
+            updateVitrinaHeading(
+                filterParams.autoType,
+                filterParams.brand || '',
+                filterParams.model || '',
+                filterParams.city || ''
+            )
+        }
+    }
+
+    if (!filterParams.autoType) {
+        // режим «Все»: два раздела по 7 авто — новые и с пробегом
+        const pageIndex = Math.max(0, Math.floor((filterParams.offset || 0) / countPerPage))
+        const sectionParams = {
+            ...filterParams,
+            offset: pageIndex * sectionCount,
+            limit: sectionCount
+        }
+        delete sectionParams.autoType
+        const [newRes, usedRes] = (await Promise.all([
+            fetchCarList({...sectionParams, autoType: 'new'}),
+            fetchCarList({...sectionParams, autoType: 'used'})
+        ])).map(normalizeList)
+        const newItems = newRes.items
+        const usedItems = usedRes.items
+        const items = [...newItems, ...usedItems]
+        totalCount = newRes.totalCount + usedRes.totalCount
+        const totalPages = Math.max(
+            Math.ceil(newRes.totalCount / sectionCount),
+            Math.ceil(usedRes.totalCount / sectionCount)
+        )
+        window.__carsPageTotal = totalPages
+        cars = prepareCars(items)
+        setTimeout(() => {
+            fill(cars, items, totalPages, {newCount: newItems.length})
+            showFilterEmpty(
+                document.querySelector('cards'),
+                totalCount === 0 && hasFilterCity(filterParams.city),
+                true
+            )
+        })
+        updateCatalogChrome()
+        return totalCount
+    }
+
     await api_getList(filterParams, res => {
-        res.totalCount = res.totalCount || 0
+        res = normalizeList(res)
         totalCount = res.totalCount
-        res.items = acceptWithoutPhoto(res.items)
         // по кнопке Показать
         cars = prepareCars(res.items)
-        let totalPages = Math.ceil(res.totalCount / countPerPage)
+        const totalPages = Math.ceil(res.totalCount / countPerPage)
+        window.__carsPageTotal = totalPages
         setTimeout(() => {
             fill(cars, res.items, totalPages)
             showFilterEmpty(
@@ -331,20 +415,7 @@ export async function fillCars(cars, ishandEvent_, filterParams, fill) {
                 true
             )
         })
-        showPreloader(false, bt)
-        carCountText(res.totalCount, filterParams.city)
-        if (ishandEvent || filterParams['brand'] || filterParams.city) {
-            let fw = document.querySelector('.filter-white')
-            let vn = document.querySelector('#vitrina_name')
-            let brands = document.getElementById('brands_dynamic')
-            if (brands) brands.style.display = 'none'
-            if (fw) fw.style.marginBottom = 0
-            if ((filterParams.brand || filterParams.model) && vn && !window.ssr_modelSlug) {
-                vn.innerHTML = 'Автомобили ' + (filterParams.brand || '')
-                    + ' ' + (filterParams.model || '')
-                    + ' ' + (filterParams.city ? `(город ${filterParams.city})` : ``)
-            }
-        }
+        updateCatalogChrome()
     })
     return totalCount
 }

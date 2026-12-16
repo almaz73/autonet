@@ -12,7 +12,7 @@ import {
     citySlug,
     getUrlParam
 } from '@/js/global-func.js'
-import {fillCars, clearAddressBarCombValues} from '@/js/filter/filCars.js'
+import {fillCars, clearAddressBarCombValues, countPerPage, updateVitrinaHeading} from '@/js/filter/filCars.js'
 import {getModelList, setExtention, refreshCombos, items, syncAutoTypeButtons, readSavedAutoType, saveAutoType} from '@/js/filter/filter-ctrl-filling.js'
 import {loadCities, resolveSelectedCity} from '@/js/cities.js'
 import {showFilterEmpty, hasFilterCity} from '@/js/filter/emptyState.js'
@@ -115,6 +115,12 @@ export function setAutoType(type) {
     syncAutoTypeButtons(value)
     window.ssr_autoType = value
     updateAutoTypePath(value)
+    updateVitrinaHeading(
+        value,
+        filterParams.brand || '',
+        filterParams.model || '',
+        filterParams.city || ''
+    )
     refreshCombos()
     getVitrina('ishandEvent')
 }
@@ -166,7 +172,7 @@ function getVitrina(ishandEvent) {
             // восстановленный из памяти тип авто меняет число страниц — пересобираем пейджер
             if (ishandEvent || window.__autoTypeFilterApplied) {
                 window.isSPAquestion = true
-                if (window.totalPages) preparePagerSPA(filterParams, Math.ceil(window.totalPages / 20))
+                if (window.totalPages) preparePagerSPA(filterParams, window.__carsPageTotal || Math.ceil(window.totalPages / countPerPage))
                 window.__autoTypeFilterApplied = false
             }
         })
@@ -394,7 +400,7 @@ window.clearFilter = function () {
     // 'reset' — fillCars не читает фильтры из адресной строки и не скрывает блок марок
     const onCarsPage = location.pathname.startsWith('/cars')
     // каталог и после сброса остаётся отсортированным по возрастанию цены
-    filterParams = onCarsPage ? {limit: 20, offset: 0, priceOrder: false} : {limit: 20, offset: 0}
+    filterParams = onCarsPage ? {limit: countPerPage, offset: 0, priceOrder: false} : {limit: countPerPage, offset: 0}
     priceOrderState = onCarsPage ? false : null
     setPriceOrder(priceOrderState)
     window.ssr_autoType = ''
@@ -423,7 +429,7 @@ window.clearFilter = function () {
     }
 
     setTimeout(() => {
-        if (window.totalPages) preparePagerSPA(filterParams, Math.ceil(window.totalPages / 20))
+        if (window.totalPages) preparePagerSPA(filterParams, window.__carsPageTotal || Math.ceil(window.totalPages / countPerPage))
         window.clearAllFilter = false
     }, 3000)
 }

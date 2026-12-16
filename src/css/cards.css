@@ -6,6 +6,17 @@
     margin: 50px 0;
 }
 
+.cards__section-title {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 1.4em;
+    line-height: 1.2;
+}
+
+.cards__section-title:not(:first-child) {
+    margin-top: 10px;
+}
+
 @media (max-width: 660px) {
     .cards {
         grid-template-columns: 1fr;
