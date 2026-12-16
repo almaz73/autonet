@@ -1,12 +1,45 @@
 import {fetchWithTimeout} from '@/js/global-func.js'
 
-const Cache_serv = localStorage.getItem('CACHE_SERV')
-let CACHE = Cache_serv ? JSON.parse(Cache_serv) : {}
-if (CACHE instanceof Array) CACHE = {}
+const CACHE_KEY = 'CACHE_SERV'
+let CACHE = {}
 
-Object.keys(CACHE).map(key => {
-    if (CACHE[key].hour && CACHE[key].hour < Date.now()) delete CACHE[key] // сразу чистим устаревшие по времени
-})
+function pruneCache() {
+    const now = Date.now()
+    let changed = false
+    Object.keys(CACHE).forEach(key => {
+        const entry = CACHE[key]
+        // записи без срока не читаются из кеша — удаляем накопленные ранее
+        if (!entry || !entry.hour || entry.hour < now) {
+            delete CACHE[key]
+            changed = true
+        }
+    })
+    return changed
+}
+
+function saveCache() {
+    pruneCache()
+    try {
+        if (Object.keys(CACHE).length) localStorage.setItem(CACHE_KEY, JSON.stringify(CACHE))
+        else localStorage.removeItem(CACHE_KEY)
+    } catch (error) {
+        console.error('Не удалось сохранить кеш:', error)
+    }
+}
+
+let dirty = false
+try {
+    const raw = localStorage.getItem(CACHE_KEY)
+    if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) CACHE = parsed
+        else dirty = true
+    }
+} catch {
+    CACHE = {}
+    dirty = true
+}
+if (pruneCache() || dirty) saveCache()
 
 
 /**************************************/
@@ -15,10 +48,11 @@ Object.keys(CACHE).map(key => {
 /* Некоторые методы кэшируем пока не загрузится основной, для мгновенного показа, если нет времени ожидания */
 
 export function withCache(request, callback, hour) {
-   if (CACHE[request] && !location.href.includes('localhost')) {
-        if (hour && CACHE[request].hour > Date.now()) {
+    if (hour && CACHE[request] && !location.href.includes('localhost')) {
+        if (CACHE[request].hour > Date.now()) {
             return callback(CACHE[request].data)
         }
+        delete CACHE[request]
     }
 
     // console.warn('Н А  С Е Р В Е Р   ! ! !')
@@ -29,11 +63,12 @@ export function withCache(request, callback, hour) {
         return res.json && res.json();
     })
         .then(res => {
-            CACHE[request] = {data: res}
-            if (hour) CACHE[request].hour = Date.now() + hour * 60 * 1000
-            if (res && Object.keys(res).length) localStorage.setItem('CACHE_SERV', JSON.stringify(CACHE))
+            if (!hour) return callback(res)
 
-            return callback(CACHE[request].data)
+            CACHE[request] = {data: res, hour: Date.now() + hour * 60 * 1000}
+            if (res && Object.keys(res).length) saveCache()
+
+            return callback(res)
         })
         .catch(error => console.error('Произошла ошибка:', error));
 }
