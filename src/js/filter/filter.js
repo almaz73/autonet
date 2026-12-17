@@ -368,7 +368,7 @@ function resetCatalogPage() {
     if (filterWhite) filterWhite.style.marginBottom = ''
 
     const catalogUrl = location.origin + '/cars'
-    document.title = 'Авто с пробегом (БУ). Купить авто в автосалонах Казани и всей России - Автосеть.РФ'
+    document.title = 'Автомобили с пробегом и новые — купить авто в автосалонах Казани и всей России - Автосеть.РФ'
     const canonical = document.querySelector('link[rel="canonical"]')
     if (canonical) canonical.href = catalogUrl
     const ogUrl = document.querySelector('meta[property="og:url"]')
@@ -377,8 +377,8 @@ function resetCatalogPage() {
     if (robots) robots.content = 'index, follow'
     const description = document.querySelector('meta[name="description"]')
     if (description) {
-        description.content = 'Автомобили с пробегом (подержанные) в Казани и других городах России. ✔ Иномарки и Lada, '
-            + 'большой выбор марок и моделей б/у в автосалонах Автосеть.РФ — проверка, кредит, обмен. ☎ 8-800-500-11-56.'
+        description.content = 'Все автомобили (с пробегом и новые) в Казани и других городах России. ✔ Большой выбор марок и моделей '
+            + 'в автосалонах Автосеть.РФ — проверка, кредит, обмен. ☎ 8-800-500-11-56.'
     }
 }
 
