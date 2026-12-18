@@ -2,6 +2,7 @@ import {api_postEmailWithAttachement} from "@/js/apibase.js";
 import {loadCities, resolveSelectedCity} from "@/js/cities.js";
 import {vacanciesList} from "@/js/global-constants.js"
 import {checkFormFields, formatterShowPrice} from "@/js/global-func.js";
+import {initCaptcha} from "@/js/captcha.js";
 
 async function initChangeCity() {
     let comb = document.querySelector('.choice_comb .comb');
@@ -168,6 +169,7 @@ function toSmall() {
 window.addEventListener('DOMContentLoaded', () => {
     initChangeCity()
     initVacancies()
+    initCaptcha()
 
     window.addEventListener('resize', toSmall);
 

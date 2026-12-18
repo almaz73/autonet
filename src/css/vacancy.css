@@ -161,6 +161,12 @@
     max-width: 100%;
 }
 
+.smFormGen > .capctha-div {
+    flex: 0 0 100%;
+    max-width: 360px;
+    margin-bottom: 15px;
+}
+
 .smFormGen .modal__error {
     color: red;
     display: none;
