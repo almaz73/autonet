@@ -20,11 +20,16 @@
     text-transform: uppercase;
 }
 
-.nc-hero h1 {
+.nc-hero h1,
+.nc-hero .nc-hero__title {
     margin: 0 0 14px;
     font-size: clamp(30px, 4vw, 46px);
     line-height: 1.08;
     letter-spacing: -1px;
+}
+
+#new-cars-sections[hidden] {
+    display: none;
 }
 
 .nc-hero__lead {
@@ -262,7 +267,8 @@
 }
 
 @media (max-width: 680px) {
-    .nc-hero h1 {
+    .nc-hero h1,
+    .nc-hero .nc-hero__title {
         font-size: 32px;
         letter-spacing: -.6px;
     }

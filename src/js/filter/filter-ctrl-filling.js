@@ -35,6 +35,8 @@ export function syncAutoTypeButtons(type) {
     document.querySelectorAll('[data-brand-type]').forEach(list => {
         list.hidden = (list.dataset.brandType || '') !== active
     })
+    const newCarsSections = document.querySelector('#new-cars-sections')
+    if (newCarsSections) newCarsSections.hidden = active !== 'new'
 }
 
 // выбор «Все / Новые / С пробегом» запоминаем между заходами на главную и в каталог

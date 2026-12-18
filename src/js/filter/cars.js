@@ -1,5 +1,6 @@
 import {getUrlParam} from "@/js/global-func.js";
 import {api_getYearGap} from "@/js/apibase.js";
+import "@/js/new_cars.js";
 
 const whiteFilter = `<div class="filter-auto-type" id="filter_auto_type">
     <div class="auto-type-switch" data-active="">
