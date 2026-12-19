@@ -47,6 +47,10 @@ if (pruneCache() || dirty) saveCache()
 
 /* Некоторые методы кэшируем пока не загрузится основной, для мгновенного показа, если нет времени ожидания */
 
+// одинаковые запросы, отправленные одновременно (например, год выпуска на главной),
+// выполняем один раз и раздаём результат всем подписчикам
+const PENDING = new Map()
+
 export function withCache(request, callback, hour) {
     if (hour && CACHE[request] && !location.href.includes('localhost')) {
         if (CACHE[request].hour > Date.now()) {
@@ -57,11 +61,19 @@ export function withCache(request, callback, hour) {
 
     // console.warn('Н А  С Е Р В Е Р   ! ! !')
     // без собственного таймаута: тяжёлый getList на главной не должен обрываться
-    return fetchWithTimeout(request).then(res => {
-        if (!res.ok) console.log(`HTTP error! status: ${res.status}`)
-        showPreloader(false)
-        return res.json && res.json();
-    })
+    let pending = PENDING.get(request)
+    if (!pending) {
+        pending = fetchWithTimeout(request).then(res => {
+            if (!res.ok) console.log(`HTTP error! status: ${res.status}`)
+            showPreloader(false)
+            return res.json && res.json();
+        }).finally(() => {
+            if (PENDING.get(request) === pending) PENDING.delete(request)
+        })
+        PENDING.set(request, pending)
+    }
+
+    return pending
         .then(res => {
             if (!hour) return callback(res)
 

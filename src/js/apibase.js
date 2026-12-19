@@ -179,6 +179,11 @@ function autoTypeQuery(autoType) {
     return autoType === 'new' || autoType === 'used' ? '?autoType=' + autoType : ''
 }
 
+export function api_getFilterData(autoType, callback) {
+    let request = '/api/getFilterData' + autoTypeQuery(autoType)
+    return withCache(request, callback, 60)
+}
+
 export function api_getCities(autoType, callback) {
     let request = '/api/getCities' + autoTypeQuery(autoType)
     return withCache(request, callback, 60)

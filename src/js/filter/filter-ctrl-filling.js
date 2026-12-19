@@ -1,14 +1,6 @@
 import {
-    api_getBodyTypes,
-    api_GetCarCount,
-    api_getCities,
-    api_getDriveTypes,
-    api_getEngineTypes,
-    api_getGearboxTypes,
+    api_getFilterData,
     api_GetModelList,
-    api_getWheelTypes,
-    api_getColorList,
-
 } from "@/js/apibase.js"
 import {clearGlobalValues, getBrandRus, getUrlParam, globalValues} from '@/js/global-func.js'
 import {eventBus} from '@/js/global-func.js'
@@ -266,82 +258,51 @@ function getDatas(silent) {
     clearGlobalValues()
     items_memory = {}
 
-    Promise.all([
-        new Promise(resolve => {
-            api_GetCarCount(res => {
-                if (!res.length) return resolve()
-
-                // вкладкам главной нужны все марки с их счётчиками,
-                // а в комбобоксе — только марки, где есть авто выбранного типа
-                globalValues.brandsIds.push(...res.filter(el => Number(el.count) > 0))
-                setItems('Марка', res
-                    .filter(el => (Number(el[countKey]) || 0) > 0)
-                    .map(el => el.name))
-
-                let brand = getUrlParam('brand') || window.ssr_brandSearch || items['Марка'].value || ''
-                if (!brand) {
-                    // /cars[/N]/<brand>[/<model>[/<city>]] — бренд первый нечисловой сегмент
-                    const segs = location.pathname.split('/').slice(2).filter(part => part && !/^\d+$/.test(part))
-                    brand = segs[0] && segs[0] !== 'used' && segs[0] !== 'new' ? getBrandRus(segs[0]) : ''
-                }
-                if (brand) getModelList(brand)
-
-                resolve()
-            })
-        }),
-        new Promise(resolve => {
-            api_getCities(autoType, res => {
-                if (!res.length) return resolve()
-                if (!res.includes('Все')) res.unshift('Все')
-                setItems('Город', res)
-                resolve()
-            })
-        }), extention && new Promise(resolve => {
-            api_getGearboxTypes(autoType, res => {
-                setItems('Тип КПП', res.map(el => el.title))
-                globalValues.gearboxTypes.push(...res)
-                resolve()
-            })
-        }), extention && new Promise(resolve => {
-            api_getEngineTypes(autoType, res => {
-                setItems('Тип двигателя', res.map(el => el.title))
-                globalValues.engineTypes.push(...res)
-                resolve()
-            })
-        }), extention && new Promise(resolve => {
-            api_getDriveTypes(autoType, res => {
-                setItems('Тип привода', res.map(el => el.title))
-                globalValues.driveTypes.push(...res)
-                resolve()
-            })
-        }), extention && new Promise(resolve => {
-            api_getWheelTypes(autoType, res => {
-                setItems('Руль', res.map(el => el.title))
-                globalValues.wheelTypes.push(...res)
-                resolve()
-            })
-        }), extention && new Promise(resolve => {
-            api_getBodyTypes(autoType, res => {
-                setItems('Тип кузова', res.map(el => el.title))
-                globalValues.bodyTypes.push(...res)
-                resolve()
-            })
-        }), extention && new Promise(resolve => {
-            api_getColorList(autoType, res => {
-                setItems('Цвет', res.map(el => el.title))
-                globalValues.bodyColors.push(...res)
-                resolve()
-            })
-        }),
-
-
-    ]).then(() => {
+    api_getFilterData(autoType, res => {
         if (requestId !== dataRequestId) return // ответ устарел: тип уже переключили
+        const data = res || {}
+
+        const carCount = Array.isArray(data.carCount) ? data.carCount : []
+        if (carCount.length) {
+            // вкладкам главной нужны все марки с их счётчиками,
+            // а в комбобоксе — только марки, где есть авто выбранного типа
+            globalValues.brandsIds.push(...carCount.filter(el => Number(el.count) > 0))
+            setItems('Марка', carCount
+                .filter(el => (Number(el[countKey]) || 0) > 0)
+                .map(el => el.name))
+
+            let brand = getUrlParam('brand') || window.ssr_brandSearch || items['Марка'].value || ''
+            if (!brand) {
+                // /cars[/N]/<brand>[/<model>[/<city>]] — бренд первый нечисловой сегмент
+                const segs = location.pathname.split('/').slice(2).filter(part => part && !/^\d+$/.test(part))
+                brand = segs[0] && segs[0] !== 'used' && segs[0] !== 'new' ? getBrandRus(segs[0]) : ''
+            }
+            if (brand) getModelList(brand)
+        }
+
+        const cities = Array.isArray(data.cities) ? data.cities.slice() : []
+        if (cities.length) {
+            if (!cities.includes('Все')) cities.unshift('Все')
+            setItems('Город', cities)
+        }
+
+        if (extention) {
+            const setDictionary = (name, list, target) => {
+                const dictionary = Array.isArray(list) ? list : []
+                setItems(name, dictionary.map(el => el.title))
+                globalValues[target].push(...dictionary)
+            }
+            setDictionary('Тип КПП', data.gearboxTypes, 'gearboxTypes')
+            setDictionary('Тип двигателя', data.engineTypes, 'engineTypes')
+            setDictionary('Тип привода', data.driveTypes, 'driveTypes')
+            setDictionary('Руль', data.wheelTypes, 'wheelTypes')
+            setDictionary('Тип кузова', data.bodyTypes, 'bodyTypes')
+            setDictionary('Цвет', data.colors, 'bodyColors')
+        }
+
         fillFields() // вот это должно сработать в конце
         if (!silent) showPreloader(false)
-    }).catch(error => {
-        console.error('Произошла ошибка:', error);
-    });
+    })
 }
 
 // переключили «Все / Новые / С пробегом» — перечитываем словари комбобоксов
