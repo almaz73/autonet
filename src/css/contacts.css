@@ -435,13 +435,87 @@
 
 .city-page__dealer h2,
 .city-page__text h2,
-.city-page__links h2 {
+.city-page__links h2,
+.city-page__faq h2 {
     margin: 40px 0 18px;
 }
 
 .city-page__text p {
     margin: 0 0 14px;
     line-height: 1.55;
+}
+
+.city-page__faq {
+    margin-bottom: 40px;
+}
+
+.city-faq {
+    display: grid;
+    gap: 12px;
+}
+
+.city-faq__item {
+    padding: 0 20px;
+    border: 1px solid #e6e6eb;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.city-faq__item[open] {
+    border-color: rgba(226, 36, 39, 0.35);
+}
+
+.city-faq__item summary {
+    position: relative;
+    display: block;
+    padding: 18px 40px 18px 0;
+    font-weight: 600;
+    line-height: 1.4;
+    list-style: none;
+    cursor: pointer;
+}
+
+.city-faq__item summary::-webkit-details-marker {
+    display: none;
+}
+
+.city-faq__item summary::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--color-red, #e22427);
+    border-bottom: 2px solid var(--color-red, #e22427);
+    transform: translateY(-70%) rotate(45deg);
+    transition: transform 0.2s ease;
+}
+
+.city-faq__item[open] summary::after {
+    transform: translateY(-30%) rotate(-135deg);
+}
+
+.city-faq__item summary:focus-visible {
+    outline: 2px solid var(--color-red, #e22427);
+    outline-offset: 2px;
+}
+
+.city-faq__item p {
+    margin: 0;
+    padding: 0 0 18px;
+    line-height: 1.55;
+    color: rgba(0, 0, 0, 0.75);
+}
+
+@media (max-width: 660px) {
+    .city-faq__item {
+        padding: 0 14px;
+    }
+
+    .city-faq__item summary {
+        padding: 15px 34px 15px 0;
+    }
 }
 
 .city-page .dealer-page__map {
