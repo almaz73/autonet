@@ -84,7 +84,8 @@
 }
 
 /* только страницы новостей: без ограничения селектора правило ломало галереи на других страницах */
-.news-page img {
+.news-page > img,
+.news-card img {
     width: 100%;
     border-radius: 6px;
     aspect-ratio: 191/107;
@@ -92,6 +93,110 @@
 
 .news-page > .content{
     margin: 2rem 0 4rem;
+}
+
+/* картинки внутри текста статьи — в натуральных пропорциях, без обрезки под обложку */
+.news-page > .content img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    margin: 1.5rem auto;
+}
+
+/* таблицы внутри статей блога и новостей */
+.news-page > .content table {
+    width: 100%;
+    margin: 1.75rem 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid #E3E3EB;
+    border-radius: 12px;
+    background: #fff;
+    font-size: .95rem;
+    line-height: 1.45;
+    overflow: hidden;
+}
+
+.news-page > .content th,
+.news-page > .content td {
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 1px solid #ECECF2;
+    text-align: left;
+    vertical-align: top;
+}
+
+.news-page > .content th {
+    background: #FFF7F7;
+    border-bottom: 1.5px solid #F0C9CB;
+    font-family: 'Gilroy-Bold', system-ui;
+    font-weight: 400;
+}
+
+.news-page > .content th strong,
+.news-page > .content td strong {
+    font-family: 'Gilroy-Bold', system-ui;
+    font-weight: 400;
+}
+
+.news-page > .content th p,
+.news-page > .content td p {
+    margin: 0;
+}
+
+.news-page > .content tbody tr:last-child td,
+.news-page > .content tbody tr:last-child th {
+    border-bottom: 0;
+}
+
+.news-page > .content tbody tr:nth-child(even) td {
+    background: #FAFAFC;
+}
+
+.news-page > .content tbody tr:hover td {
+    background: #FFF7F7;
+}
+
+.news-page > .content tr:first-child > :first-child {
+    border-top-left-radius: 11px;
+}
+
+.news-page > .content tr:first-child > :last-child {
+    border-top-right-radius: 11px;
+}
+
+.news-page > .content tr:last-child > :first-child {
+    border-bottom-left-radius: 11px;
+}
+
+.news-page > .content tr:last-child > :last-child {
+    border-bottom-right-radius: 11px;
+}
+
+@media (max-width: 700px) {
+    .news-page > .content table {
+        margin: 1.5rem 0;
+        font-size: .88rem;
+        line-height: 1.4;
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .news-page > .content table tbody {
+        display: table;
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .news-page > .content th,
+    .news-page > .content td {
+        padding: 9px 10px;
+    }
 }
 
 /* блог: разделы над списком статей */
@@ -121,11 +226,9 @@
     margin-left: 2px;
 }
 
-/* карточки авто внутри страницы статьи не должны наследовать стили обложки */
-.news-page .cards img {
-    width: 100%;
-    aspect-ratio: auto;
-    border-radius: 0;
+.blog-related .fast_show,
+.blog-related .cart__box--bottom {
+    display: none;
 }
 
 .blog-catalog-links {
