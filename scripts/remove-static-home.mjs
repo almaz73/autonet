@@ -21,6 +21,9 @@ const targets = [
     // контакты рендерятся SSR со списком дилеров: статический index.html даёт CLS и перехватывает /contacts/
     path.join(root, 'dict', 'contacts', 'index.html'),
     path.resolve(root, '..', 'front', 'contacts', 'index.html'),
+    // старый лендинг новых авто переехал в каталог: /new-cars/ отдаёт 301 на /cars/new
+    path.join(root, 'dict', 'new-cars', 'index.html'),
+    path.resolve(root, '..', 'front', 'new-cars', 'index.html'),
 ]
 
 for (const file of targets) {
