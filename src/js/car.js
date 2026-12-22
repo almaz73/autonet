@@ -163,19 +163,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 /** Фотки */
                 {
-
-                    res.images = await replaceLink(res.images)
-                    preloadAndShowPhotos(res.images)
-
                     let autoMore = document.querySelector('#auto-more')
 
                     if (!res.images.length) return autoMore.style.display = 'none'
 
+                    // миниатюры показываем сразу, не дожидаясь проверки и загрузки всех фото
                     autoMore.innerHTML = `<div class="fotos_black" onclick="showMore()">${res.images.length} фото</div>`
 
                     res.images.forEach((el, index) => {
-                        autoMore.innerHTML += `<div onClick="showSlide(${index})"><img src="${el}" alt=""></div>`
+                        autoMore.innerHTML += `<div onClick="showSlide(${index})"><img src="${el}" alt="" onerror="this.onerror=null;this.src=this.src.replace('_small.webp','_big.webp')"></div>`
                     })
+
+                    res.images = await replaceLink(res.images)
+                    preloadAndShowPhotos(res.images)
                 }
 
                 /** комплектация и дополнительная информация */
