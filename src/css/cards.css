@@ -74,6 +74,11 @@ cards.dot8 .cart {
     }
 }
 
+.cars-blocks-hidden .cars-promo-slot,
+.cars-blocks-hidden abdul {
+    display: none;
+}
+
 swiper_buy {
     display: block;
     min-height: 19px;

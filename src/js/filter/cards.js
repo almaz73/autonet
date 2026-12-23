@@ -67,11 +67,13 @@ function createNode(item, N) {
     /* вкрапливаем другими баннерами*/
 
     if (N === 'abdul') {
+        if (document.documentElement.classList.contains('cars-blocks-hidden')) return
         txt = `<abdul></abdul>`
         setTimeout(window.reloadAbdul)
     }
     if (N === 'swiper_buy') {
-        txt = `<div style="min-width: 200px; max-width: 730px"><swiper_buy></swiper_buy></div>`
+        if (document.documentElement.classList.contains('cars-blocks-hidden')) return
+        txt = `<div class="cars-promo-slot" style="min-width: 200px; max-width: 730px"><swiper_buy></swiper_buy></div>`
         setTimeout(window.reloadLittleSwiper)
     }
 
@@ -210,7 +212,7 @@ export function fill(cars, currentCars, totalPages, split) {
         }); // прикручиваем html
     }
 
-    if (!cars.length) {
+    if (!cars.length && !document.documentElement.classList.contains('cars-blocks-hidden')) {
         cards.innerHTML += `<abdul></abdul>`
         setTimeout(window.reloadAbdul)
     }
@@ -248,8 +250,10 @@ export function hydrate(cars, currentCars, totalPages, split) {
     bindTypeViews()
     setDot()
 
-    setTimeout(() => window.reloadAbdul && window.reloadAbdul())
-    setTimeout(() => window.reloadLittleSwiper && window.reloadLittleSwiper())
+    if (!document.documentElement.classList.contains('cars-blocks-hidden')) {
+        setTimeout(() => window.reloadAbdul && window.reloadAbdul())
+        setTimeout(() => window.reloadLittleSwiper && window.reloadLittleSwiper())
+    }
 }
 
 function saveView(TYPE_VIEW) {
