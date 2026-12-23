@@ -1,0 +1,1406 @@
+/* Переключатель темы в меню-гамбургере */
+.main-nav__theme {
+    display: flex;
+    margin: 100px 20px 26px;
+}
+
+.main-nav__theme + .main-nav__nav {
+    margin-top: 0 !important;
+}
+
+.theme-switch {
+    position: relative;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    max-width: 100%;
+    padding: 4px;
+    background: #ffffff;
+    border: 1px solid #dcdcdc;
+    border-radius: 10px;
+}
+
+.theme-switch__thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 7px;
+    background: var(--color-red);
+    transition: transform 0.25s ease;
+    pointer-events: none;
+}
+
+.theme-switch__button {
+    position: relative;
+    z-index: 1;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 7px;
+    background: none;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.25;
+    color: #4a4a55;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.theme-switch__button:hover {
+    color: var(--color-red);
+}
+
+html[data-theme-mode="dark"] .theme-switch__thumb {
+    transform: translateX(100%);
+}
+
+html[data-theme-mode="auto"] .theme-switch__thumb {
+    transform: translateX(200%);
+}
+
+html[data-theme-mode="light"] .theme-switch__button[data-theme-mode="light"],
+html[data-theme-mode="dark"] .theme-switch__button[data-theme-mode="dark"],
+html[data-theme-mode="auto"] .theme-switch__button[data-theme-mode="auto"],
+html[data-theme-mode="light"] .theme-switch__button[data-theme-mode="light"]:hover,
+html[data-theme-mode="dark"] .theme-switch__button[data-theme-mode="dark"]:hover,
+html[data-theme-mode="auto"] .theme-switch__button[data-theme-mode="auto"]:hover {
+    color: #ffffff;
+}
+
+@media (max-width: 640px) {
+    .main-nav__theme {
+        margin: 100px 16px 20px;
+    }
+
+    .theme-switch__button {
+        padding: 9px 10px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 360px) {
+    .theme-switch__button {
+        padding: 9px 5px;
+        font-size: 12px;
+    }
+}
+
+/* Тёмная палитра: мягкий графит вместо чистого чёрного */
+html[data-theme="dark"] {
+    --color-red: #ee3b3f;
+    --color-grey: #1f2329;
+    --color-light-blue: #1b252d;
+    --theme-bg: #141619;
+    --theme-surface: #1a1d22;
+    --theme-surface-2: #20242a;
+    --theme-surface-3: #282d34;
+    --theme-border: #333a43;
+    --theme-border-soft: #2a2f37;
+    --theme-text: #e8eaee;
+    --theme-text-2: #b9c0c9;
+    --theme-muted: #8b93a0;
+    --theme-input: #171a1e;
+    color-scheme: dark;
+    background-color: var(--theme-bg);
+}
+
+html[data-theme="light"] {
+    background-color: #fff;
+}
+
+html[data-theme="dark"] body {
+    background-color: var(--theme-bg);
+    color: var(--theme-text);
+}
+
+/* Плавная смена темы: класс висит на html только во время переключения */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+    transition-property: background-color, color, border-color, box-shadow, fill, stroke, filter !important;
+    transition-duration: 0.35s !important;
+    transition-timing-function: ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.theme-transition,
+    html.theme-transition *,
+    html.theme-transition *::before,
+    html.theme-transition *::after {
+        transition: none !important;
+    }
+}
+
+html[data-theme="dark"] .theme-switch {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .theme-switch__button {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .theme-switch__button:hover {
+    color: var(--color-red);
+}
+
+/* База, ссылки, формы */
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .bread_cranbs a {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .vitrina_tabs {
+    border-bottom-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .vitrina_tab {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .vitrina_tab.active {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .pager a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .pager span {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .message-span {
+    background: var(--theme-surface-2);
+    color: var(--theme-text);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .with_sub_field .select {
+    background: var(--theme-surface-2);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+    box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .with_sub_field .select div {
+    border-color: var(--theme-border-soft);
+}
+
+html[data-theme="dark"] .with_sub_field:after {
+    filter: invert(1);
+}
+
+html[data-theme="dark"] .page__link span:hover {
+    color: var(--theme-text);
+}
+
+/* Шапка, меню, выбор города */
+html[data-theme="dark"] .header {
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+@media (max-width: 640px) {
+    html[data-theme="dark"] .header__container {
+        background-color: var(--theme-bg);
+        border-bottom-color: rgba(255, 255, 255, 0.07);
+    }
+}
+
+html[data-theme="dark"] .header__nav-a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .header__nav-a:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .button__burger,
+html[data-theme="dark"] .button__burger.close {
+    background-color: #262b33;
+}
+
+html[data-theme="dark"] .main-nav__nav-item a,
+html[data-theme="dark"] .main-nav__nav-item_little a,
+html[data-theme="dark"] .main-nav__contacts-item a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main-nav__nav-item a:hover,
+html[data-theme="dark"] .main-nav__nav-item_little a:hover,
+html[data-theme="dark"] .main-nav__contacts-item a:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .main-nav__contacts {
+    border-top-color: var(--theme-border);
+    border-bottom-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .main-nav.cities {
+    background-color: var(--theme-bg);
+}
+
+html[data-theme="dark"] .modal-place__container--top .title {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .modal-place__close::before,
+html[data-theme="dark"] .modal-place__close::after {
+    background-color: var(--theme-text);
+}
+
+html[data-theme="dark"] .form__modal-place--group input {
+    color: var(--theme-text);
+    border-bottom-color: var(--theme-border);
+    background-color: transparent;
+}
+
+html[data-theme="dark"] .form__modal-place--group input::placeholder {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .modal-place__box ul li a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .modal-place__box ul li a:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .comb__items {
+    background-color: var(--theme-surface-2);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--theme-border);
+}
+
+html[data-theme="dark"] .comb__item:hover {
+    background: var(--theme-surface-3);
+}
+
+html[data-theme="dark"] .comb_field img,
+html[data-theme="dark"] .type_views.coin img,
+html[data-theme="dark"] .coin__arrow {
+    filter: invert(1) brightness(1.7);
+    opacity: 0.75;
+}
+
+/* Подвал и нижнее меню */
+html[data-theme="dark"] .footer {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .footer__top .phone a,
+html[data-theme="dark"] .footer__top .address,
+html[data-theme="dark"] .footer__top .box_2 a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .footer__top .box_2 a:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .footer__bottom {
+    border-top-color: var(--theme-border-soft);
+}
+
+html[data-theme="dark"] .footer__bottom .page__flex,
+html[data-theme="dark"] .footer__bottom .page__flex a {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .fix__foot {
+    background: var(--theme-surface);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .fix__foot--box a {
+    color: var(--theme-text);
+}
+
+/* Витрина и карточки */
+html[data-theme="dark"] .cart {
+    background: var(--theme-surface);
+    box-shadow: 0 0 35px 1px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .cart:hover {
+    box-shadow: 0 0 35px 1px rgba(0, 0, 0, 0.65);
+}
+
+html[data-theme="dark"] .cart__slide {
+    background: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .cart .name a,
+html[data-theme="dark"] .big_link,
+html[data-theme="dark"] .cart__price .total,
+html[data-theme="dark"] .cart__info {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .big_link:hover {
+    background: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .cart__blank {
+    background-color: rgba(10, 12, 14, 0.82);
+}
+
+html[data-theme="dark"] .type_views div {
+    background: var(--theme-surface-3);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .type_views div.active {
+    background: #39414b;
+    opacity: 1;
+}
+
+html[data-theme="dark"] .type_views img {
+    filter: invert(1);
+}
+
+html[data-theme="dark"] .coin {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .coin--active {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .fast_show {
+    background: rgba(0, 0, 0, 0.68);
+}
+
+html[data-theme="dark"] .list_brands a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .list_brands a .total {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .brands-page__intro,
+html[data-theme="dark"] .brands-page__empty {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .brands-page .list_brands a {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .vitrina_intro,
+html[data-theme="dark"] .vitrina_links__list a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .vitrina_links__list a {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .vitrina_links__list a:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .vitrina_links__list .total,
+html[data-theme="dark"] .vitrina_links .total {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .filter-empty {
+    background: var(--theme-surface);
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .cars-promo-slot,
+html[data-theme="dark"] swiper_buy {
+    color: var(--theme-text);
+}
+
+/* Фильтр и выпадающие списки */
+html[data-theme="dark"] .filter__controls-button {
+    border-color: var(--theme-border);
+    color: var(--theme-text-2);
+    background: transparent;
+}
+
+html[data-theme="dark"] .filter__controls-button.active {
+    background: var(--theme-surface);
+    border-color: var(--theme-surface);
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .filter__controls-button:hover {
+    background: var(--color-red);
+    border-color: var(--color-red);
+    color: #fff;
+}
+
+html[data-theme="dark"] .filter__controls-info-button {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .frame-filter__item,
+html[data-theme="dark"] .filter .frame-filter__item,
+html[data-theme="dark"] .filter .big-combo {
+    background: #272c34;
+}
+
+html[data-theme="dark"] .filter-white-back .frame-filter__item {
+    background: var(--color-grey);
+}
+
+html[data-theme="dark"] .filter-white .frame-filter__item,
+html[data-theme="dark"] .filter-white .big-combo {
+    background: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .frame-filter__item label {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .filter-white {
+    background-color: var(--theme-surface);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .big-combo,
+html[data-theme="dark"] .filter-white .big-combo,
+html[data-theme="dark"] .filter-white .big-comb__input {
+    background: transparent;
+}
+
+html[data-theme="dark"] .big-comb__input,
+html[data-theme="dark"] .big-combo .big-comb__input {
+    background: transparent;
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .big-comb__input,
+html[data-theme="dark"] .big-comb__selected {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .big_comb__items {
+    background-color: var(--theme-surface-2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--theme-border);
+}
+
+html[data-theme="dark"] .big_comb__items div:hover {
+    background: var(--theme-surface-3);
+}
+
+html[data-theme="dark"] .selectedSel {
+    background: rgba(238, 59, 63, 0.18);
+}
+
+html[data-theme="dark"] .big-combo:focus {
+    outline-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .big-combo img {
+    filter: invert(1) brightness(1.7);
+    opacity: 0.75;
+}
+
+html[data-theme="dark"] .frame-filter__controls-advanced,
+html[data-theme="dark"] .frame-filter__controls-reset {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .frame-filter__controls-advanced-icon {
+    border-color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .frame-filter__controls-advanced-icon::before {
+    background: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .frame-filter__controls-reset img {
+    filter: invert(1) brightness(1.6);
+}
+
+html[data-theme="dark"] .control-flex span {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .control-flex:hover {
+    background: rgba(238, 59, 63, 0.12);
+}
+
+html[data-theme="dark"] .control-flex input {
+    background: transparent !important;
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .date-list {
+    background: var(--theme-surface-2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .date-list a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .date-list a:hover {
+    background: var(--theme-surface-3);
+}
+
+html[data-theme="dark"] .personal-filters-link__button {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .auto-type-switch {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .auto-type-switch .auto-type-button {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .auto-type-switch .auto-type-button:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .auto-type-switch .auto-type-button.active,
+html[data-theme="dark"] .auto-type-switch .auto-type-button.active:hover {
+    color: #fff;
+}
+
+html[data-theme="dark"] .tires_sizes .tires-flex {
+    background: var(--theme-surface);
+}
+
+/* Карточка автомобиля */
+html[data-theme="dark"] .sticky .right__title,
+html[data-theme="dark"] .right__price .total,
+html[data-theme="dark"] .right__tech .title {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .right__tech--box .text {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .page__btn--main {
+    background-color: #2a3038;
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .page__btn--tr {
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .main__card-product--top .address {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .main__card-product--top .address::before {
+    filter: invert(1) brightness(1.5);
+    opacity: 0.75;
+}
+
+html[data-theme="dark"] .main_cred-col {
+    background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .cred-big {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .slider__ui {
+    background-color: #3b424c;
+    border-color: var(--theme-surface);
+}
+
+html[data-theme="dark"] .main_cred-col.field input {
+    background-color: var(--theme-input);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main_cred-col.sender,
+html[data-theme="dark"] .main_cred-col.desk {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .main_cred-col.sender a,
+html[data-theme="dark"] .main_cred-col.desk a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .abdul {
+    box-shadow: 0 0 35px 1px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .abdul__block {
+    background-color: var(--theme-surface);
+}
+
+html[data-theme="dark"] .abdul__box {
+    background: linear-gradient(to right, #1a1d22ff 60%, #1a1d2200 100%);
+}
+
+html[data-theme="dark"] .abdul__box--name,
+html[data-theme="dark"] .abdul__box--info {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .abdul__box--post {
+    color: #9aa8d8;
+}
+
+html[data-theme="dark"] .abdul__box--info a {
+    color: #9aa8d8;
+}
+
+/* Главная */
+html[data-theme="dark"] .main__provided--item a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main__provided--item.light .name {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main__provided--item.light .info,
+html[data-theme="dark"] .main__provided--item.light .main__provided--link {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .main__provided--item.light .main__provided--link .icon svg {
+    fill: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .main__provided--item.dark-fon .name {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main__provided--item.dark-fon .info,
+html[data-theme="dark"] .main__provided--item.dark-fon .main__provided--link {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .main__provided--item.dark-fon .main__provided--link .icon svg {
+    fill: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .main__provided--light::after {
+    background-color: #2c3139;
+}
+
+html[data-theme="dark"] .main__provided--dark {
+    background-color: #191d21;
+}
+
+html[data-theme="dark"] .new-cars .nc-hero__lead,
+html[data-theme="dark"] .nc-hero__lead {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .nc-brand,
+html[data-theme="dark"] .nc-service {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .nc-brand small,
+html[data-theme="dark"] .nc-service small {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .page__btn.nc-btn--outline {
+    background: var(--theme-surface);
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .page__btn.nc-btn--outline:hover {
+    background: var(--color-red);
+    color: #fff;
+}
+
+html[data-theme="dark"] .nc-service__icon {
+    background: rgba(238, 59, 63, 0.15);
+}
+
+/* Новости, блог, отзывы */
+html[data-theme="dark"] .news-card {
+    background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .news-card:hover {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .news-date {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .blog-tabs a {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .blog-tabs a.active {
+    background: #e32136;
+    color: #fff;
+}
+
+html[data-theme="dark"] .news-page > .content table {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .news-page > .content th {
+    background: #25242a;
+    border-bottom-color: #4a2a2e;
+}
+
+html[data-theme="dark"] .news-page > .content th,
+html[data-theme="dark"] .news-page > .content td {
+    border-bottom-color: var(--theme-border-soft);
+}
+
+html[data-theme="dark"] .news-page > .content tbody tr:nth-child(even) td {
+    background: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .news-page > .content tbody tr:hover td {
+    background: #252a2f;
+}
+
+html[data-theme="dark"] .news-page > .content a,
+html[data-theme="dark"] .city-page__text a {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .review-card,
+html[data-theme="dark"] .review-list .review-card {
+    background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .review-card__date,
+html[data-theme="dark"] .review-card__source,
+html[data-theme="dark"] a.review-card__source {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .review-card__answer {
+    background: var(--theme-surface-2);
+    border-left-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .review-card__answer-head {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .review-card__answer-text {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .review-form input[type='text'],
+html[data-theme="dark"] .review-form textarea {
+    background: var(--theme-input);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .review-form__consent {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .review-form__stars input::before {
+    color: #4a505a;
+}
+
+html[data-theme="dark"] .review-form .result,
+html[data-theme="dark"] .personal-feedback .result {
+    background: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .review-form__success,
+html[data-theme="dark"] .personal-feedback__success,
+html[data-theme="dark"] .personal-filter__status {
+    background: rgba(46, 158, 82, 0.16);
+    color: #8ee0a4;
+}
+
+html[data-theme="dark"] .review-sources-note {
+    background: var(--theme-surface);
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .review-sources a {
+    background: var(--theme-surface-2);
+    color: var(--theme-text);
+}
+
+/* Личная комната */
+html[data-theme="dark"] .personal-card {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .personal-card__text,
+html[data-theme="dark"] .personal-filter__details,
+html[data-theme="dark"] .personal-note,
+html[data-theme="dark"] .personal-empty,
+html[data-theme="dark"] .personal-subscribe__text {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .personal-filter {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .personal-filter__delete,
+html[data-theme="dark"] .personal-filter__subscribe,
+html[data-theme="dark"] .personal-subscribe__cancel {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .personal-filter__subscribe {
+    border-color: var(--color-red);
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .personal-filter__delete:hover {
+    background: rgba(238, 59, 63, 0.12);
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .personal-subscribe {
+    background: var(--theme-surface-2);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .personal-subscribe__field input,
+html[data-theme="dark"] .personal-feedback__form textarea {
+    background: var(--theme-input);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .personal-subscribe__consent {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .personal-table-wrap,
+html[data-theme="dark"] .personal-feedback {
+    border-color: var(--theme-border);
+    background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .personal-table th {
+    background: var(--theme-surface-2);
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .personal-table tbody tr + tr td {
+    border-top-color: var(--theme-border-soft);
+}
+
+html[data-theme="dark"] .personal-table tbody tr:nth-child(even) td {
+    background: #1d2126;
+}
+
+html[data-theme="dark"] .personal-table td:first-child,
+html[data-theme="dark"] .personal-table th:first-child {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .personal-empty {
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .personal-room-cta {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text-2);
+}
+
+/* Дилеры, контакты, FAQ, карта */
+html[data-theme="dark"] .dealers__list {
+    background: var(--theme-surface);
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    scrollbar-color: #4a515c transparent;
+}
+
+html[data-theme="dark"] .dealers__list::-webkit-scrollbar-thumb {
+    background: #4a515c;
+}
+
+html[data-theme="dark"] .dealer-card__city {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .dealer-card__address {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .dealer-card__days {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .dealers__map,
+html[data-theme="dark"] .dealer-page__map {
+    background: var(--theme-surface-2);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .dealers__map iframe,
+html[data-theme="dark"] .dealer-page__map iframe {
+    filter: grayscale(1) invert(0.92) contrast(0.9);
+}
+
+html[data-theme="dark"] .dealer-city__title {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .dealer-empty {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .contacts input {
+    color: var(--theme-text);
+    border-bottom-color: var(--theme-border);
+    background: transparent;
+}
+
+html[data-theme="dark"] .city-faq__item {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .city-faq__item p {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .city-page__text p {
+    color: var(--theme-text-2);
+}
+
+/* Акции, бронирование, вакансии, о компании, выкуп */
+html[data-theme="dark"] .promo-detail-call__wrap,
+html[data-theme="dark"] .reserve-wrap {
+    background-color: var(--theme-surface);
+}
+
+html[data-theme="dark"] .promo-form .modal__personal,
+html[data-theme="dark"] .modal__personal {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .promo-form .modal__personal a,
+html[data-theme="dark"] .modal__personal a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .modal__personal a::after {
+    background-color: var(--theme-text);
+}
+
+html[data-theme="dark"] .promo-form .form__group input,
+html[data-theme="dark"] .promo-form .form__group textarea {
+    background-color: var(--theme-input);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .promo-form .form__group label {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .reserve-wrap .row input {
+    background-color: var(--theme-input);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .reserve-wrap .info a {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .vacancy {
+    background: linear-gradient(90deg, var(--theme-bg) 40%, transparent, transparent);
+}
+
+html[data-theme="dark"] .elizavetaHide {
+    background: var(--theme-bg);
+}
+
+html[data-theme="dark"] .vacancyFormBlock {
+    background: var(--theme-surface);
+    box-shadow: rgba(0, 0, 0, 0.45) 0 0 50px;
+}
+
+html[data-theme="dark"] .vacancyFormBlock input,
+html[data-theme="dark"] .vacancyFormBlock textarea,
+html[data-theme="dark"] .vacancyFormBlock .fileInpt,
+html[data-theme="dark"] .request_vac input,
+html[data-theme="dark"] .request_vac textarea,
+html[data-theme="dark"] .request_vac .fileLabel {
+    background: var(--theme-input);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .request_vac .fileLabel {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .vacancy_item {
+    background: var(--theme-surface);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme="dark"] .vacancy_item .fst_desc:hover {
+    background: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .main__company--box .text {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main__history--curr {
+    background-color: var(--theme-surface);
+}
+
+html[data-theme="dark"] .main__history-cube--left-bottom .main__history--div::before,
+html[data-theme="dark"] .main__history-cube--right-top .main__history--div::after {
+    background-color: #252a31;
+}
+
+html[data-theme="dark"] .main__card-product--subscription .social .name {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .main__card-product--subscription .social .text {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .shadTbl > div:nth-child(odd),
+html[data-theme="dark"] .shadTbl > div:last-child,
+html[data-theme="dark"] .shadowTable .row:nth-child(2n+1),
+html[data-theme="dark"] .shadowTable .row:last-child {
+    background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .shadowTable {
+    background: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .shadowTable:after,
+html[data-theme="dark"] .shadTbl:before {
+    background: var(--theme-surface);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .shadowTable .row div,
+html[data-theme="dark"] .shadTbl > div {
+    border-bottom-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .sp__block {
+    background: var(--theme-surface);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .last:after {
+    background: linear-gradient(to bottom, transparent 0%, rgba(20, 22, 25, 0.65) 73%, rgba(20, 22, 25, 0.95) 100%);
+}
+
+html[data-theme="dark"] .openPrice:hover {
+    color: #6aaee8;
+}
+
+html[data-theme="dark"] .formFranshizaCheck {
+    background: var(--theme-surface);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .formBlock .wrap {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .formBlock .title {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .formBlock .form__group input,
+html[data-theme="dark"] .formBlock .form__group textarea {
+    background-color: var(--theme-input);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .formBlock .form__group label {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .formBlock .formBottom {
+    border-top-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .dwl_link {
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+/* Сравнение, капча, подсказки, ошибки */
+html[data-theme="dark"] .bx_compare table tr:nth-child(odd) td {
+    background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .bx_compare table tr td {
+    border-color: var(--theme-surface);
+    border-top-color: var(--theme-surface);
+    border-bottom-color: var(--theme-surface);
+}
+
+html[data-theme="dark"] .bx_compare table tr:hover td {
+    background: var(--theme-surface-3);
+    border-bottom-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .capctha-div {
+    background-color: var(--theme-surface-2);
+}
+
+html[data-theme="dark"] .track {
+    background-color: #3d444d;
+}
+
+html[data-theme="dark"] .target-area {
+    background-color: var(--theme-surface);
+    box-shadow: inset 0 0 0 2px var(--color-red);
+}
+
+html[data-theme="dark"] .instructions {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .result {
+    background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .result span {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .city-suggest__card {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .city-suggest__text {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .city-suggest__button--no {
+    background: var(--theme-surface-2);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .city-suggest__button--no:hover {
+    background: var(--theme-surface-3);
+}
+
+html[data-theme="dark"] #cookie-banner {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .error-hero {
+    background: linear-gradient(135deg, #1b1f25 0%, var(--theme-surface) 58%, rgba(238, 59, 63, 0.12) 100%);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .error-hero__code,
+html[data-theme="dark"] .error-hero h1,
+html[data-theme="dark"] .error-links h2 {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .error-hero__text {
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .error-confirm,
+html[data-theme="dark"] .error-link-card {
+    background: var(--theme-surface-2);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .error-link-card span {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .faqList .spoiler {
+    border-color: var(--theme-border-soft);
+}
+
+html[data-theme="dark"] .faqList button {
+    color: var(--theme-text);
+}
+
+/* Фотографии: приглушаем в тёмной теме, чуть возвращаем яркость при наведении */
+html[data-theme="dark"] .cart__slide .photo,
+html[data-theme="dark"] .news-card img,
+html[data-theme="dark"] .news-page > img,
+html[data-theme="dark"] .news-page > .content img,
+html[data-theme="dark"] #auto-swip img,
+html[data-theme="dark"] .alone .fotos img,
+html[data-theme="dark"] .mainPhoto_big,
+html[data-theme="dark"] .mainPhoto_little,
+html[data-theme="dark"] .promo-photos img,
+html[data-theme="dark"] .promo-banner img,
+html[data-theme="dark"] .dealer-page__photo img,
+html[data-theme="dark"] .dealer-carousel .carousel-image,
+html[data-theme="dark"] .main__provided--img img {
+    filter: brightness(0.88) contrast(1.04);
+    transition: filter 0.25s ease, opacity 0.1s ease;
+}
+
+html[data-theme="dark"] .cart:hover .cart__slide .photo,
+html[data-theme="dark"] .cart__slide:hover .photo,
+html[data-theme="dark"] .cart__slide.watch .photo,
+html[data-theme="dark"] .news-card:hover img,
+html[data-theme="dark"] .news-page > .content img:hover,
+html[data-theme="dark"] .alone .fotos img:hover,
+html[data-theme="dark"] .mainPhoto_big:hover,
+html[data-theme="dark"] .mainPhoto_little:hover,
+html[data-theme="dark"] .promo-photos img:hover,
+html[data-theme="dark"] .dealer-page__photo img:hover,
+html[data-theme="dark"] .dealer-carousel .carousel-image:hover,
+html[data-theme="dark"] .main__provided--block .item:hover .main__provided--img img {
+    filter: brightness(0.96) contrast(1.02);
+}
+
+/* Карта географии — светлая картинка, перекрашиваем под тёмную тему */
+html[data-theme="dark"] .geography .mainPhoto_big,
+html[data-theme="dark"] .geography .mainPhoto_little {
+    filter: invert(0.92) hue-rotate(180deg) brightness(0.94) contrast(1.05);
+}
+
+html[data-theme="dark"] .geography .mainPhoto_big:hover,
+html[data-theme="dark"] .geography .mainPhoto_little:hover {
+    filter: invert(0.92) hue-rotate(180deg) brightness(0.99) contrast(1.03);
+}
+
+/* Слайдеры: убираем белые подложки слайдов */
+html[data-theme="dark"] .swiper-slide {
+    background-color: transparent;
+}
+
+html[data-theme="dark"] .mainPage .swiper-slide {
+    background-color: var(--theme-surface);
+}
+
+/* Страница документов (inline-стили шаблона) */
+html[data-theme="dark"] .doc-card {
+    background: var(--theme-surface);
+    border-color: var(--theme-border);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .doc-card:hover {
+    box-shadow: 0 12px 22px rgba(0, 0, 0, 0.55);
+    border-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .doc-icon {
+    background: var(--theme-surface-2);
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .doc-name {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .doc-meta {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .doc-size {
+    background: var(--theme-surface-2);
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .doc-name-link:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .open-btn {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .download-btn {
+    background-color: var(--theme-surface);
+    color: var(--color-red);
+    border-color: var(--color-red);
+}
+
+html[data-theme="dark"] .download-btn:hover {
+    background-color: var(--color-red);
+    color: #fff;
+    border-color: var(--color-red);
+}
+
+html[data-theme="dark"] .doc-secondary h2 {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .doc-secondary__list {
+    border-top-color: var(--theme-border);
+}
+
+html[data-theme="dark"] .doc-secondary__item {
+    border-bottom-color: var(--theme-border-soft);
+}
+
+html[data-theme="dark"] .doc-secondary__link {
+    color: var(--theme-text);
+}
+
+html[data-theme="dark"] .doc-secondary__link:hover {
+    color: var(--color-red);
+}
+
+html[data-theme="dark"] .doc-secondary__meta {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .footer-note {
+    border-top-color: var(--theme-border-soft);
+    color: var(--theme-muted);
+}
+
+/* Капча на странице бронирования: в шаблоне inline background: white */
+html[data-theme="dark"] .capctha-div {
+    background: var(--theme-surface-2) !important;
+}
+
+/* Иллюстрации на странице ошибки — светлая картинка, перекрашиваем под тёмную тему */
+html[data-theme="dark"] .error-hero__visual img {
+    filter: invert(0.92) hue-rotate(180deg) brightness(0.94) contrast(1.05);
+    transition: filter 0.25s ease;
+}

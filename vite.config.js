@@ -23,10 +23,31 @@ const PIXEL = `<!-- Pixel -->
 </script>
 <!-- /Pixel -->`
 
+const THEME_INIT = `<script>
+    (function () {
+        try {
+            var mode = localStorage.getItem('THEME_MODE');
+            if (mode !== 'light' && mode !== 'dark' && mode !== 'auto') mode = 'light';
+            var theme = mode;
+            if (mode === 'auto') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            var root = document.documentElement;
+            root.dataset.themeMode = mode;
+            root.dataset.theme = theme;
+            root.style.colorScheme = theme;
+        } catch (e) {
+            document.documentElement.dataset.themeMode = 'light';
+            document.documentElement.dataset.theme = 'light';
+        }
+    })();
+</script>`
+
 const pixelPlugin = {
     name: 'autonet-pixel',
     transformIndexHtml(html) {
-        return html.replace(/<\/body>/i, `${PIXEL}\n</body>`)
+        const withTheme = html.replace(/<head([^>]*)>/i, (match) => `${match}\n${THEME_INIT}`)
+        return withTheme.replace(/<\/body>/i, `${PIXEL}\n</body>`)
     },
 }
 const pages = {

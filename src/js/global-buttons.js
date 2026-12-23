@@ -41,7 +41,6 @@ function openSideBar() {
   isOpened = cities.style.transform !== 'none';
   if (isOpened) {
     cities.style.transform = 'none';
-    cities.style.backgroundColor = 'white';
   }
   fillCities();
 }
