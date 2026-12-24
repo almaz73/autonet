@@ -14,15 +14,14 @@ const whiteFilter = `<div class="filter-auto-type" id="filter_auto_type">
 <div  class="filter-white">
 <div class="filter-white-back filter-fields">
         <div class="frame-filter__item">
+            <span class='comb' data-placeholder='Город' />
+        </div>
+        <div class="frame-filter__item">
             <span class='comb' data-placeholder='Марка' />
         </div>
         <div class="frame-filter__item">
             <span class='comb' data-placeholder='Модель' />
         </div>
-        <div class="frame-filter__item">
-            <span class='comb' data-placeholder='Город' />
-        </div>
-
         <div style="flex-grow: 1">
             <div class="big-combo control-flex" onmousedown="onCard(this)">
                 <span style="width: 60px">Год от:</span>
