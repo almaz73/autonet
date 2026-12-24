@@ -13,6 +13,20 @@ const linkId = path[4]
 
 
 let autoName = ''
+let photoAltBase = ''
+
+function escapeAttr(value) {
+    return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+}
+
+function getPhotoAlt(index) {
+    const base = photoAltBase || 'Автомобиль'
+    return index === 0 ? `${base}, общий вид` : `${base}, фото ${index + 1}`
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('#share').addEventListener('click', copyUrlToClipboard) // делиться ссылкой
@@ -59,13 +73,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (urls.length === 1) {
             let src = urls[0]
             if (!src) src = '/st/photo/tmp_auto.webp'
-            autoSwip.innerHTML = `<img style="aspect-ratio:600/400; width: 100%; height: fit-content" src="${src}" alt="">`
+            autoSwip.innerHTML = `<img style="aspect-ratio:600/400; width: 100%; height: fit-content" src="${src}" alt="${escapeAttr(getPhotoAlt(0))}">`
             return false
         }
 
         autoSwip.innerHTML = ''
-        urls.forEach(el => {
-            autoSwip.innerHTML += `<div class="swiper-slide" style="height: fit-content" ondblclick="toBig('big')"><img src="${el}" alt=""></div>`
+        urls.forEach((el, index) => {
+            autoSwip.innerHTML += `<div class="swiper-slide" style="height: fit-content" ondblclick="toBig('big')"><img src="${el}" alt="${escapeAttr(getPhotoAlt(index))}"></div>`
         })
         initSwipper()
     }
@@ -102,6 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 {
                     if (!res || !res.brand) sendConfirm('☹ ВОЗМОЖНО АВТОМОБИЛЬ СНЯТ С ПРОДАЖИ')
 
+                    photoAltBase = [res.brand, res.model, res.yearReleased].filter(Boolean).join(' ')
                     autoName = document.querySelectorAll('.auto-name')
                     autoName[0].innerHTML = autoName[1].innerHTML = autoName[2].innerHTML = (res.brand || '') + ' ' + (res.model || '') + ', ' + (res.yearReleased || '')
 
@@ -171,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     autoMore.innerHTML = `<div class="fotos_black" onclick="showMore()">${res.images.length} фото</div>`
 
                     res.images.forEach((el, index) => {
-                        autoMore.innerHTML += `<div onClick="showSlide(${index})"><img src="${el}" alt="" onerror="this.onerror=null;this.src=this.src.replace('_small.webp','_big.webp')"></div>`
+                        autoMore.innerHTML += `<div onClick="showSlide(${index})"><img src="${el}" alt="${escapeAttr(getPhotoAlt(index))}" onerror="this.onerror=null;this.src=this.src.replace('_small.webp','_big.webp')"></div>`
                     })
 
                     res.images = await replaceLink(res.images)

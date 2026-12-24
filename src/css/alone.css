@@ -379,3 +379,58 @@
         columns: 1;
     }
 }
+
+/* SEO-блоки карточки: почему стоит купить и на что обратить внимание */
+.car-insights {
+    margin: 0 0 60px;
+}
+
+.car-insights__block + .car-insights__block {
+    margin-top: 32px;
+}
+
+.car-insights h2 {
+    margin: 0 0 14px;
+    font-size: 1.4em;
+    line-height: 1.2;
+}
+
+.car-insights ul {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding-left: 20px;
+    line-height: 1.55;
+}
+
+/* Похожие варианты под карточкой */
+.car-similar {
+    margin: 30px auto 80px;
+}
+
+.car-similar h2 {
+    margin: 0;
+    font-size: 1.5em;
+    line-height: 1.2;
+}
+
+.car-similar .cards {
+    margin-top: 20px;
+}
+
+.car-similar .fast_show,
+.car-similar .cart__box--bottom {
+    display: none;
+}
+
+.car-similar__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 8px;
+}
+
+.car-similar__links a {
+    color: var(--color-red);
+    font-weight: 500;
+}
