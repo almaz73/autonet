@@ -581,10 +581,6 @@ html[data-theme="dark"] .auto-type-switch .auto-type-button.active:hover {
     color: #fff;
 }
 
-html[data-theme="dark"] .tires_sizes .tires-flex {
-    background: var(--theme-surface);
-}
-
 /* Карточка автомобиля */
 html[data-theme="dark"] .sticky .right__title,
 html[data-theme="dark"] .right__price .total,

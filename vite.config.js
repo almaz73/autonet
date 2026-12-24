@@ -58,7 +58,6 @@ const pages = {
     documents: resolve(__dirname, 'documents/index.html'),
     cars: resolve(__dirname, './cars/index.html'),
     vykup: resolve(__dirname, './services/vykup/index.html'),
-    tyres: resolve(__dirname, './tyres/index.html'),
     car: resolve(__dirname, './cars/car.html'),
     podbor: resolve(__dirname, './services/autopodbor/index.html'),
     promo: resolve(__dirname, './promo/index.html'),
