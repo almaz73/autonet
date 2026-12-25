@@ -97,7 +97,12 @@ document.addEventListener('DOMContentLoaded', () => {
         })
 
         const title = document.querySelector('#vitrina_name')
-        if (title) title.textContent = VITRINA_TITLES[activeTab]
+        if (title) {
+            const usedTitle = window.ssr_autoType === 'new'
+                ? 'Свежие поступления новых автомобилей'
+                : VITRINA_TITLES.latest
+            title.textContent = activeTab === 'latest' ? usedTitle : VITRINA_TITLES[activeTab]
+        }
 
         const cards = document.querySelector('#main_vitrina_cards')
         if (cards) cards.setAttribute('aria-labelledby', 'vitrina_tab_' + activeTab)
@@ -106,4 +111,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const more = document.querySelector('.page__link.page')
         if (more) more.style.display = latest ? '' : 'none'
     }
+
+    window.addEventListener('autoTypeChanged', () => {
+        if (location.pathname !== '/') return
+        renderTab(isLatest)
+        if (isLatest) window.getLatestCars(true)
+    })
 })

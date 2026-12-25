@@ -132,9 +132,10 @@ export function api_getSpecials(city, callback) {
     return withCache(request, callback, 60) // ЗВ 10 минут авто не подменят
 }
 
-export function api_getLatestCarArrivials(page, city, callback) {
+export function api_getLatestCarArrivials(page, city, autoType, callback) {
     let request = '/api/getLatestCarArrivials?page=' + page
     if (city) request += '&city=' + encodeURIComponent(city)
+    if (autoType === 'new' || autoType === 'used') request += '&autoType=' + autoType
     return withCache(request, callback, 60) // ЗВ 10 минут авто не подменят
 }
 

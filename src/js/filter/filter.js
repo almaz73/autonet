@@ -114,6 +114,7 @@ export function setAutoType(type) {
     saveAutoType(value)
     syncAutoTypeButtons(value)
     window.ssr_autoType = value
+    window.dispatchEvent(new CustomEvent('autoTypeChanged', {detail: {autoType: value}}))
     updateAutoTypePath(value)
     updateVitrinaHeading(
         value,
@@ -216,6 +217,7 @@ async function bootFilter() {
         if (autoType) filterParams.autoType = autoType
         window.ssr_autoType = autoType || ''
         syncAutoTypeButtons(autoType)
+        window.dispatchEvent(new CustomEvent('autoTypeChanged', {detail: {autoType: autoType || ''}}))
     }
     getVitrina()
 }
@@ -435,48 +437,67 @@ window.clearFilter = function () {
 }
 
 let totalPages = 0
-let memoryMoreCars= []
-let memoryMoreRes= []
-window.goToMore = async function () { // добавление еще авто в список, без перезагрузки страницы
-    let startPage = parseInt(location.search.split('=')[1])
-    if (isNaN(startPage) || startPage < 0) startPage = 0
-    if (startPage < totalPages) {
-        startPage++
-        const city = await getSelectedCity()
-        // без перезагрузки добавляем внизу
-        api_getLatestCarArrivials(startPage, city, res => {
-            if (!res || !Array.isArray(res.items)) return // база ещё не обновлена, сервер вернул null
-            totalPages = res.totalPages
-            res = cleanCarsWithoutPhoto(res.items)
-            let cars = prepareCars(res)
+let latestPage = 0
+let latestRequestId = 0
+let memoryMoreCars = []
+let memoryMoreRes = []
 
-            memoryMoreCars.push(...cars)
-            memoryMoreRes.push(...res)
-
-            fill(memoryMoreCars, memoryMoreRes)
-        })
-    }
+function latestAutoType() {
+    const value = window.ssr_autoType
+    return value === 'new' || value === 'used' ? value : ''
 }
 
-window.getLatestCars = async function (triggerFirstPage, more) {
-    let startPage = parseInt(location.search.split('=')[1])
+function updateMoreLink() {
+    const more = document.querySelector('.page__link.page')
+    if (more) more.style.display = latestPage > 0 && latestPage < totalPages ? '' : 'none'
+}
 
-    if (isNaN(startPage) || startPage < 0) startPage = 0
-
+window.goToMore = async function () { // догрузка свежих поступлений по 5 авто без перезагрузки
+    if (!latestPage || latestPage >= totalPages) {
+        updateMoreLink()
+        return
+    }
+    const nextPage = latestPage + 1
+    const requestId = ++latestRequestId
     const city = await getSelectedCity()
+    if (requestId !== latestRequestId) return
+    api_getLatestCarArrivials(nextPage, city, latestAutoType(), res => {
+        if (requestId !== latestRequestId) return
+        if (!res || !Array.isArray(res.items)) return // база ещё не обновлена, сервер вернул null
+        totalPages = res.totalPages || totalPages
+        latestPage = nextPage
+        const items = cleanCarsWithoutPhoto(res.items)
+        const cars = prepareCars(items)
+
+        memoryMoreCars.push(...cars)
+        memoryMoreRes.push(...items)
+
+        fill(memoryMoreCars, memoryMoreRes)
+        updateMoreLink()
+    })
+}
+
+window.getLatestCars = async function (triggerFirstPage) {
+    const requestId = ++latestRequestId
+    const city = await getSelectedCity()
+    if (requestId !== latestRequestId) return
 
     if (triggerFirstPage) {
-        api_getLatestCarArrivials(startPage, city, res => {
-            if (!res || !Array.isArray(res.items)) return // база ещё не обновлена, сервер вернул null
-            totalPages = res.totalPages
-            res = cleanCarsWithoutPhoto(res.items)
-            let cars = prepareCars(res)
-            memoryMoreCars = cars
-            memoryMoreRes = res
-            fill(cars, res)
+        latestPage = 0
+        totalPages = 0
+        api_getLatestCarArrivials(1, city, latestAutoType(), res => {
+            if (requestId !== latestRequestId) return // тип или город уже переключили
+            const items = res && Array.isArray(res.items) ? cleanCarsWithoutPhoto(res.items) : []
+            totalPages = res && res.totalPages ? res.totalPages : 0
+            latestPage = totalPages > 0 ? 1 : 0
+            memoryMoreCars = prepareCars(items)
+            memoryMoreRes = items
+            fill(memoryMoreCars, memoryMoreRes)
+            updateMoreLink()
         })
     } else {
         api_getSpecials(city, res => { // возвращаем Спец предложения по цене
+            if (requestId !== latestRequestId) return
             if (!Array.isArray(res)) return // база ещё не обновлена, сервер вернул null
             res = cleanCarsWithoutPhoto(res)
             let cars = prepareCars(res)

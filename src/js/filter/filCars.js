@@ -32,7 +32,8 @@ function normalizeList(res) {
 // заголовок витрины зависит от выбранного типа авто: все / новые / с пробегом
 export function updateVitrinaHeading(autoType, brand = '', model = '', city = '') {
     const title = document.querySelector('#vitrina_name')
-    if (!title || window.ssr_landing || window.ssr_modelSlug) return
+    // на главной заголовком свежих поступлений управляет переключатель вкладок
+    if (!title || location.pathname === '/' || window.ssr_landing || window.ssr_modelSlug) return
     const base = autoType === 'new'
         ? 'Новые автомобили'
         : autoType === 'used'
