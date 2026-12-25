@@ -185,6 +185,11 @@ main h2, main h1 {
     }
 }
 
+#main_vitrina[hidden],
+.vitrina_tab[hidden] {
+    display: none;
+}
+
 .vitrina_tabs {
     display: flex;
     flex-wrap: wrap;

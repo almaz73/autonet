@@ -47,30 +47,58 @@ const VITRINA_TITLES = {
     latest: 'Свежие поступления авто с пробегом'
 }
 
+function isNewAutoType() {
+    return window.ssr_autoType === 'new'
+}
+
+function setVitrinaVisible(visible) {
+    const section = document.querySelector('#main_vitrina')
+    if (section) {
+        section.hidden = !visible
+        return
+    }
+    const title = document.querySelector('#vitrina_name')
+    const container = title && title.closest('.container')
+    if (container) container.hidden = !visible
+    const more = document.querySelector('.page__link.page')
+    if (more) more.hidden = !visible
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const tabs = Array.from(document.querySelectorAll('.vitrina_tab'))
     if (!tabs.length) return
 
-    let isLatest = localStorage.getItem('triggerFirstPage') === 'true'
+    let savedLatest = localStorage.getItem('triggerFirstPage') === 'true'
+    let activeLatest = savedLatest
+    let wasNewMode = isNewAutoType()
 
-    renderTab(isLatest)
-    window.getLatestCars(isLatest)
+    if (wasNewMode) {
+        activeLatest = true
+        setVitrinaVisible(false)
+    }
 
-    tabs.forEach((tab, index) => {
+    renderTab(activeLatest)
+    window.getLatestCars(activeLatest)
+
+    tabs.forEach((tab) => {
         tab.addEventListener('click', () => selectTab(tab.dataset.tab === 'latest'))
 
         // клавиатурная навигация, ожидаемая от tablist
         tab.addEventListener('keydown', (event) => {
+            const shownTabs = tabs.filter(item => !item.hidden)
+            const index = shownTabs.indexOf(tab)
+            if (index === -1) return
+
             const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
             let nextIndex = null
-            if (step) nextIndex = (index + step + tabs.length) % tabs.length
+            if (step) nextIndex = (index + step + shownTabs.length) % shownTabs.length
             if (event.key === 'Home') nextIndex = 0
-            if (event.key === 'End') nextIndex = tabs.length - 1
+            if (event.key === 'End') nextIndex = shownTabs.length - 1
             if (nextIndex === null) return
 
             event.preventDefault()
-            tabs[nextIndex].focus()
-            selectTab(tabs[nextIndex].dataset.tab === 'latest')
+            shownTabs[nextIndex].focus()
+            selectTab(shownTabs[nextIndex].dataset.tab === 'latest')
         })
     })
 
@@ -78,18 +106,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (pager) pager.style.display = 'none'
 
     function selectTab(latest) {
-        if (latest === isLatest) return
-        isLatest = latest
-        // витрина запоминается между заходами и используется при смене города
-        localStorage.setItem('triggerFirstPage', JSON.stringify(latest))
-        renderTab(latest)
-        window.getLatestCars(latest)
+        const newMode = isNewAutoType()
+        if (newMode) latest = true
+        if (latest === activeLatest) return
+        activeLatest = latest
+        if (!newMode) {
+            savedLatest = latest
+            // витрина запоминается между заходами и используется при смене города
+            localStorage.setItem('triggerFirstPage', JSON.stringify(latest))
+        }
+        renderTab(activeLatest)
+        window.getLatestCars(activeLatest)
     }
 
     function renderTab(latest) {
-        const activeTab = latest ? 'latest' : 'specials'
+        const newMode = isNewAutoType()
+        const activeTab = newMode || latest ? 'latest' : 'specials'
 
         tabs.forEach(tab => {
+            const isSpecial = tab.dataset.tab === 'specials'
+            tab.hidden = newMode && isSpecial
             const active = tab.dataset.tab === activeTab
             tab.classList.toggle('active', active)
             tab.setAttribute('aria-selected', active ? 'true' : 'false')
@@ -98,10 +134,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const title = document.querySelector('#vitrina_name')
         if (title) {
-            const usedTitle = window.ssr_autoType === 'new'
+            const latestTitle = newMode
                 ? 'Свежие поступления новых автомобилей'
                 : VITRINA_TITLES.latest
-            title.textContent = activeTab === 'latest' ? usedTitle : VITRINA_TITLES[activeTab]
+            title.textContent = activeTab === 'latest' ? latestTitle : VITRINA_TITLES[activeTab]
         }
 
         const cards = document.querySelector('#main_vitrina_cards')
@@ -109,12 +145,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // «Показать еще» листает только свежие поступления
         const more = document.querySelector('.page__link.page')
-        if (more) more.style.display = latest ? '' : 'none'
+        if (more) more.style.display = activeTab === 'latest' ? '' : 'none'
     }
 
     window.addEventListener('autoTypeChanged', () => {
         if (location.pathname !== '/') return
-        renderTab(isLatest)
-        if (isLatest) window.getLatestCars(true)
+        const newMode = isNewAutoType()
+
+        if (newMode) {
+            if (wasNewMode) return
+            wasNewMode = true
+            activeLatest = true
+            setVitrinaVisible(false)
+            renderTab(true)
+            window.getLatestCars(true)
+            return
+        }
+
+        if (wasNewMode) {
+            wasNewMode = false
+            activeLatest = savedLatest
+            setVitrinaVisible(true)
+            renderTab(activeLatest)
+            window.getLatestCars(activeLatest)
+            return
+        }
+    })
+
+    window.addEventListener('latestCarsLoaded', (event) => {
+        if (location.pathname !== '/' || !isNewAutoType()) return
+        const detail = event.detail || {}
+        if (detail.autoType !== 'new') return
+        setVitrinaVisible(Boolean(detail.hasItems))
     })
 })

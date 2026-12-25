@@ -243,7 +243,8 @@ document.addEventListener('selectedCityChanged', (event) => {
     }
     // витрина главной тоже показывает авто выбранного города
     if (location.pathname === '/') {
-        window.getLatestCars(localStorage.getItem('triggerFirstPage') === 'true')
+        const latest = latestAutoType() === 'new' || localStorage.getItem('triggerFirstPage') === 'true'
+        window.getLatestCars(latest)
     }
 })
 
@@ -416,7 +417,7 @@ window.clearFilter = function () {
     resetFilterControls()
     const vitrinaName = document.querySelector('#vitrina_name')
     const path = document.querySelector('#path')
-    if (vitrinaName) vitrinaName.innerHTML = 'Все автомобили'
+    if (vitrinaName && location.pathname !== '/') vitrinaName.innerHTML = 'Все автомобили'
     if (path) path.innerHTML = ``
     if (onCarsPage) {
         resetCatalogPage()
@@ -429,6 +430,7 @@ window.clearFilter = function () {
     if (onCarsPage && (location.pathname !== '/cars' || location.search)) {
         history.replaceState(null, '', '/cars')
     }
+    window.dispatchEvent(new CustomEvent('autoTypeChanged', {detail: {autoType: ''}}))
 
     setTimeout(() => {
         if (window.totalPages) preparePagerSPA(filterParams, window.__carsPageTotal || Math.ceil(window.totalPages / countPerPage))
@@ -494,6 +496,9 @@ window.getLatestCars = async function (triggerFirstPage) {
             memoryMoreRes = items
             fill(memoryMoreCars, memoryMoreRes)
             updateMoreLink()
+            window.dispatchEvent(new CustomEvent('latestCarsLoaded', {
+                detail: { autoType: latestAutoType(), hasItems: items.length > 0 }
+            }))
         })
     } else {
         api_getSpecials(city, res => { // возвращаем Спец предложения по цене
