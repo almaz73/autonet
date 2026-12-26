@@ -68,7 +68,7 @@
 
 /* резервируем место под фото до его загрузки (иначе контент прыгает) */
 @media (max-width: 499px) {
-    cards .cart__slide:not(.watch) img {
+    cards .cart__slide img {
         aspect-ratio: 600/400;
         height: auto;
     }
@@ -82,19 +82,6 @@
 swiper_buy {
     display: block;
     min-height: 19px;
-}
-
-.cards.dot4 .cart__slide.watch img, .cards.dot8 .cart__slide.watch img {
-    max-height: 400px; /* чтобы разноразмерные файлы не прыгали на экране */
-}
-
-.cart__slide.watch {
-    position: fixed;
-    z-index: 1000;
-    border-radius: 5px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
 }
 
 .cart__slide .photo {
@@ -118,27 +105,17 @@ swiper_buy {
     background: white;
 }
 
+a.cart__slide {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
 .cart__slide img {
     height: 100%;
     width: 100%;
     object-fit: cover;
     border-radius: 5px 0 0 5px;
-}
-
-.cart__slide .dark-fon, .question_block .dark-fon {
-    display: none;
-    position: absolute;
-    top: -300%;
-    left: -300%;
-    background: #000000bb;
-    width: 700%;
-    height: 700%;
-    cursor: pointer;
-    z-index: -1;
-}
-
-.cart__slide.watch .dark-fon {
-    display: block;
 }
 
 .a0 {
@@ -368,26 +345,4 @@ swiper_buy {
 .type_views img {
     width: 60%;
     pointer-events: none;
-}
-
-.fast_show {
-    background: #00000055;
-    position: absolute;
-    padding: 8px;
-    color: white;
-    border-bottom: 2px solid white;
-    opacity: 0;
-    white-space: nowrap;
-    text-align: center;
-    width: calc(100% - 16px);
-}
-
-.fast_show:hover {
-    opacity: 1;
-}
-
-@media (max-width: 600px) {
-    .fast_show {
-        display: none;
-    }
 }

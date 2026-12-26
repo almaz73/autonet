@@ -31,13 +31,6 @@ export function syncAutoTypeButtons(type) {
     document.querySelectorAll('[data-home-cars]').forEach(section => {
         const sectionType = section.dataset.homeCars || ''
         section.hidden = Boolean(active) && sectionType !== active
-        if (sectionType === 'used') {
-            const title = section.querySelector('[data-home-cars-title]')
-            if (title) {
-                const text = active === 'used' ? title.dataset.titleUsed : title.dataset.titleAll
-                if (text) title.textContent = text
-            }
-        }
     })
     const newCarsSections = document.querySelector('#new-cars-sections')
     if (newCarsSections) newCarsSections.hidden = active !== 'new'

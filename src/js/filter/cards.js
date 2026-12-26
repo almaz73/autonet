@@ -29,8 +29,6 @@ function createNode(item, N) {
             : `href="${item.href}" onclick="openCar('${item.href}','${item.images[0]}')" data-href="${item.href}"`
         txt = `<div class='cart' id='galery_${N}' >
               <div class='cart__slide'>
-                  <span class='dark-fon'></span>
-                  <div class="fast_show">Быстрый просмотр</div>
                   ${!item.deleted ? (`<img class='photo' alt="${item.name}, ${item.yearReleased}" src="${small}" ${sizeAttrs} ${N === 1 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"><div class='cart__blank'>${item.address}</div>` +
             "<div class='field'><div class='red'></div></div>") : "<div style='margin:0 40px'> <br><br><br>☹ <br><br>АВТОМОБИЛЬ <br>СНЯТ <br>С ПРОДАЖИ </div>"}
               </div>
@@ -83,21 +81,18 @@ function createNode(item, N) {
 function preloadImages(urls) {
     // фсе фотки заранее подгружаю
     urls.forEach(url => {
+        if (!url) return
         const img = new Image();
         img.src = url;
     });
 }
 
-function galeryEvents(id, images) {
+function galeryEvents(id, images, preload = true) {
     const gallery = document.querySelector('#galery_' + id + ' .cart__slide');
-    const fastShowBt = gallery.querySelector('.fast_show')
-    const dark_fon = gallery.querySelector('.dark-fon')
-
-    window.current_slide = null;
 
     if (!gallery) return false;
     const photo = gallery.querySelector('.photo');
-    const red = gallery.querySelector('.cart .red');
+    const red = gallery.querySelector('.red');
     let offset1, offset2, i = 0;
     let z_zona = 0 // чтобы менять фотку, если только меняем зону
 
@@ -113,21 +108,27 @@ function galeryEvents(id, images) {
     photo.src = images[0];
     photo.onerror = () => photo.src = '/st/photo/tmp_auto.webp'
 
-    preloadImages([images[1], images[2], images[3], images[4]]);
+    if (preload) {
+        preloadImages([images[1], images[2], images[3], images[4]]);
+    } else {
+        gallery.addEventListener('mouseenter', () => preloadImages(images.slice(1)), {once: true});
+    }
     function mouseMoved(e) {
-        let z = parseInt(e.layerX * 99.9 / pieceWidth / 20);
+        const width = gallery.clientWidth || 1
+        let z = parseInt(e.layerX * 99.9 / width / 20);
+        if (!Number.isFinite(z) || z < 0) z = 0;
+        if (z > images.length - 1) z = images.length - 1;
         if (z_zona !== z) {
-            getWidth()
             photo.style.opacity = '0'; // мигаем
             setTimeout(() => {
                 photo.style.opacity = '1';
                 swapPhoto('/st/photo/tmp_auto.webp ')
-                swapPhoto(images[z]);// Новая картинка
+                swapPhoto(images[z] || images[0]);// Новая картинка
             }, 73);
             photo.onerror = () => swapPhoto('/st/photo/tmp_auto.webp ')
             z_zona = z
         }
-        red.style.left = z * 20 + '%';
+        if (red) red.style.left = z * 20 + '%';
     }
 
     photo.addEventListener('mousemove', mouseMoved);
@@ -136,28 +137,32 @@ function galeryEvents(id, images) {
     gallery.addEventListener('touchend', () => {
         if (offset1 > offset2) i++;
         else i--;
-        if (i > 4) i = 4;
+        if (i > images.length - 1) i = images.length - 1;
         if (i < 0) i = 0;
-        swapPhoto(images[i]);
-        red.style.left = i * 20 + '%';
+        swapPhoto(images[i] || images[0]);
+        if (red) red.style.left = i * 20 + '%';
     });
-    gallery.addEventListener('click', () => {
-        window.openCar(document.querySelector('#galery_' + id + ' .big_link').dataset.href, images && images[0])
-    });
+    if (gallery.tagName !== 'A') {
+        gallery.addEventListener('click', () => {
+            window.openCar(document.querySelector('#galery_' + id + ' .big_link').dataset.href, images && images[0])
+        });
+    }
+}
 
-    fastShowBt.addEventListener('click', e => {
-        e.stopPropagation()
-        if (document.body.clientWidth < 500) return false;
-        gallery.classList.toggle('watch');
-        window.current_slide = gallery;
-        getWidth();
-    })
-
-    dark_fon.addEventListener('click', e => {
-        e.stopPropagation()
-        gallery.classList.remove('watch')
+function initHomeGalleries() {
+    document.querySelectorAll('[data-home-cars] .cart[data-images]').forEach(cart => {
+        let images = []
+        try {
+            images = JSON.parse(cart.dataset.images || '[]')
+        } catch (error) {
+            return
+        }
+        if (images.length) galeryEvents(cart.id.replace(/^galery_/, ''), images, false)
     })
 }
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initHomeGalleries)
+else initHomeGalleries()
 
 window.openCar = function (href, linkPhoto) {
     // localStorage.setItem('CAR_SMALL_PHOTO', linkPhoto)
@@ -272,23 +277,11 @@ function setDot() {
 }
 
 let type_views;
-let pieceWidth = 285;
-let getWidth = () => {
-    let cart__slide = document.querySelector('cards .cart__slide')
-    if (cart__slide) pieceWidth = cart__slide.clientWidth;
-
-    if (window.current_slide) pieceWidth = window.current_slide.clientWidth;
-};
-// document.addEventListener('DOMContentLoaded', () => setTimeout(getWidth, 500));
-window.addEventListener('resize', () => window.current_slide && window.current_slide.classList.remove('watch'));
-
-
 
 function setTypeView(e) {
     // выбор варианта отображения галерии
     if (!e || !cards) return false
     cards.classList = [];
-    getWidth();
     if (e.srcElement.classList.value.includes('dot8')) cards.classList.add('cards', 'dot8');
     if (e.srcElement.classList.value.includes('dot4')) cards.classList.add('cards', 'dot4');
     if (e.srcElement.classList.value.includes('dot1')) cards.classList.add('cards', 'dot1');
@@ -299,11 +292,4 @@ function setTypeView(e) {
         e.srcElement.classList.add('active');
     }
 }
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && window.current_slide) {
-        window.current_slide.classList.remove('watch')
-        getWidth();
-    }
-});
 

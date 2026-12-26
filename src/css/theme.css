@@ -378,10 +378,6 @@ html[data-theme="dark"] .coin--active {
     color: var(--color-red);
 }
 
-html[data-theme="dark"] .fast_show {
-    background: rgba(0, 0, 0, 0.68);
-}
-
 html[data-theme="dark"] .list_brands a {
     color: var(--theme-text);
 }
@@ -1279,7 +1275,6 @@ html[data-theme="dark"] .main__provided--img img {
 
 html[data-theme="dark"] .cart:hover .cart__slide .photo,
 html[data-theme="dark"] .cart__slide:hover .photo,
-html[data-theme="dark"] .cart__slide.watch .photo,
 html[data-theme="dark"] .news-card:hover img,
 html[data-theme="dark"] .news-page > .content img:hover,
 html[data-theme="dark"] .alone .fotos img:hover,
