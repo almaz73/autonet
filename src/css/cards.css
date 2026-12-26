@@ -111,6 +111,12 @@ a.cart__slide {
     text-decoration: none;
 }
 
+.cart__slide picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 .cart__slide img {
     height: 100%;
     width: 100%;

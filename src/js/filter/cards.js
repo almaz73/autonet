@@ -6,10 +6,10 @@ let cards = document.querySelector('cards');
 
 // размер слота под фото повторяет сетку: 4 колонки, 2 колонки или одна
 function cardSizes() {
-    if (!cards) return '(max-width: 660px) 100vw, 50vw'
+    if (!cards) return '(max-width: 660px) 100vw, 23vw'
     if (cards.classList.contains('dot8')) return '(max-width: 660px) 100vw, 25vw'
-    if (cards.classList.contains('dot1')) return '100vw'
-    return '(max-width: 660px) 100vw, 50vw'
+    if (cards.classList.contains('dot1')) return '(max-width: 660px) 100vw, 47vw'
+    return '(max-width: 660px) 100vw, 23vw'
 }
 
 function createNode(item, N) {
@@ -19,17 +19,22 @@ function createNode(item, N) {
         const small = item.images && item.images[0] ? item.images[0] : '/st/photo/nophoto.webp'
         const big = small.endsWith('_small.webp') ? small.replace(/_small\.webp$/, '_big.webp') : ''
         // размеры знаем только у фото витрины и заглушки; у шин оставляем как было
-        const dims = big ? 'width="600" height="400"' : (small.endsWith('nophoto.webp') ? 'width="630" height="420"' : '')
-        const sizeAttrs = big
-            ? `srcset="${small} 600w, ${big} 1200w" sizes="${cardSizes()}" ${dims}`
-            : dims
+        const dims = big ? 'width="480" height="320"' : (small.endsWith('nophoto.webp') ? 'width="630" height="420"' : '')
+        const srcsetAttrs = big
+            ? `srcset="${small} 480w, ${big} 1200w" sizes="${cardSizes()}"`
+            : ''
+        const loadAttrs = `${N === 1 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"`
+        const imgTag = `<img class='photo' alt="${item.name}, ${item.yearReleased}" src="${small}" ${srcsetAttrs} ${dims} ${loadAttrs}>`
+        const photoTag = big
+            ? `<picture><source media="(max-width: 660px)" srcset="${small}">${imgTag}</picture>`
+            : imgTag
         // удалённое авто не ведём на редирект: показываем пометку и гасим ссылку карточки
         const linkAttrs = item.deleted
             ? `href="javascript:void(0)" onclick="return false"`
             : `href="${item.href}" onclick="openCar('${item.href}','${item.images[0]}')" data-href="${item.href}"`
         txt = `<div class='cart' id='galery_${N}' >
               <div class='cart__slide'>
-                  ${!item.deleted ? (`<img class='photo' alt="${item.name}, ${item.yearReleased}" src="${small}" ${sizeAttrs} ${N === 1 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async"><div class='cart__blank'>${item.address}</div>` +
+                  ${!item.deleted ? (`${photoTag}<div class='cart__blank'>${item.address}</div>` +
             "<div class='field'><div class='red'></div></div>") : "<div style='margin:0 40px'> <br><br><br>☹ <br><br>АВТОМОБИЛЬ <br>СНЯТ <br>С ПРОДАЖИ </div>"}
               </div>
               <a class="big_link" 
@@ -98,15 +103,17 @@ function galeryEvents(id, images, preload = true) {
 
     if (!photo) return false
 
-    // при наличии srcset браузер игнорирует смену src — для галереи по наведению убираем его
+    // при наличии picture/source или srcset браузер игнорирует смену src — убираем их
     const swapPhoto = src => {
+        const source = photo.closest('picture')?.querySelector('source')
+        if (source) source.remove()
         photo.removeAttribute('srcset')
         photo.removeAttribute('sizes')
         photo.src = src
     }
 
     photo.src = images[0];
-    photo.onerror = () => photo.src = '/st/photo/tmp_auto.webp'
+    photo.onerror = () => swapPhoto('/st/photo/tmp_auto.webp')
 
     if (preload) {
         preloadImages([images[1], images[2], images[3], images[4]]);
@@ -122,10 +129,10 @@ function galeryEvents(id, images, preload = true) {
             photo.style.opacity = '0'; // мигаем
             setTimeout(() => {
                 photo.style.opacity = '1';
-                swapPhoto('/st/photo/tmp_auto.webp ')
+                swapPhoto('/st/photo/tmp_auto.webp')
                 swapPhoto(images[z] || images[0]);// Новая картинка
             }, 73);
-            photo.onerror = () => swapPhoto('/st/photo/tmp_auto.webp ')
+            photo.onerror = () => swapPhoto('/st/photo/tmp_auto.webp')
             z_zona = z
         }
         if (red) red.style.left = z * 20 + '%';
@@ -285,6 +292,7 @@ function setTypeView(e) {
     if (e.srcElement.classList.value.includes('dot8')) cards.classList.add('cards', 'dot8');
     if (e.srcElement.classList.value.includes('dot4')) cards.classList.add('cards', 'dot4');
     if (e.srcElement.classList.value.includes('dot1')) cards.classList.add('cards', 'dot1');
+    cards.querySelectorAll('.photo[srcset]').forEach(img => img.setAttribute('sizes', cardSizes()))
     if (window.reloadBuyBanners) window.reloadBuyBanners()
 
     if (e.srcElement.classList.add) {
