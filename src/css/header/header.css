@@ -120,3 +120,93 @@ nav .header__nav-a:hover {
 .header__select {
     grid-area: comb;
 }
+
+.header__newyear {
+    position: absolute;
+    top: 0;
+    left: 20px;
+    right: 20px;
+    z-index: 2;
+    max-width: 1200px;
+    height: 16px;
+    margin: 0 auto;
+    pointer-events: none;
+}
+
+.header__newyear-garland {
+    display: block;
+    width: 100%;
+    height: 16px;
+}
+
+.header__newyear-bulb {
+    position: absolute;
+    top: 9px;
+    left: var(--x);
+    width: 6px;
+    height: 9px;
+    margin-left: -3px;
+    border-radius: 50% 50% 45% 45%;
+    background: var(--c);
+    box-shadow: 0 0 6px var(--c);
+    opacity: .75;
+    animation: header-newyear-bulb 2.6s ease-in-out infinite;
+    animation-delay: var(--d);
+}
+
+.header__newyear-bulb::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    width: 4px;
+    height: 2px;
+    border-radius: 1px;
+    background: #7a5a2e;
+    transform: translateX(-50%);
+}
+
+.header__newyear-greeting {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    padding: 1px 12px 3px;
+    border-radius: 0 0 8px 8px;
+    background: #fff;
+    box-shadow: 0 2px 8px #00000014;
+    color: var(--color-red);
+    font-family: Gilroy-Bold, system-ui;
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+html[data-theme="dark"] .header__newyear-greeting {
+    background: var(--theme-bg);
+    box-shadow: 0 2px 10px #00000066;
+    color: #f4b41a;
+}
+
+@keyframes header-newyear-bulb {
+    0%, 100% {
+        opacity: .65;
+    }
+    50% {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .header__newyear {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header__newyear-bulb {
+        opacity: 1;
+        animation: none;
+    }
+}
