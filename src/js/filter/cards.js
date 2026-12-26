@@ -113,7 +113,73 @@ function galeryEvents(id, images, preload = true) {
     }
 
     photo.src = images[0];
-    photo.onerror = () => swapPhoto('/st/photo/tmp_auto.webp')
+    let shownSrc = images[0];
+    photo.onerror = () => {
+        swapPhoto('/st/photo/tmp_auto.webp')
+        shownSrc = '/st/photo/tmp_auto.webp'
+    }
+
+    let fade = gallery.querySelector('.photo-fade');
+    if (!fade) {
+        fade = document.createElement('img');
+        fade.className = 'photo photo-fade';
+        fade.alt = photo.alt || '';
+        fade.decoding = 'async';
+        fade.setAttribute('aria-hidden', 'true');
+        (photo.closest('picture') || photo).insertAdjacentElement('afterend', fade);
+    }
+
+    let fadeSrc = '';
+    let fadeToken = 0;
+    let fadeTimer = 0;
+
+    const hideFade = () => {
+        fade.style.transition = 'none';
+        fade.classList.remove('is-visible');
+        void fade.offsetWidth;
+        fade.style.transition = '';
+    };
+
+    const showImage = src => {
+        if (!src || src === (fadeSrc || shownSrc)) return;
+        const token = ++fadeToken;
+        clearTimeout(fadeTimer);
+
+        // если предыдущий кроссфейд ещё виден — сначала прячем его в базовый слой без скачка
+        if (fadeSrc) {
+            swapPhoto(fadeSrc);
+            shownSrc = fadeSrc;
+            fadeSrc = '';
+            hideFade();
+        }
+
+        let applied = false;
+        const apply = () => {
+            if (applied || token !== fadeToken) return;
+            applied = true;
+            fadeSrc = src;
+            fade.classList.add('is-visible');
+            fadeTimer = setTimeout(() => {
+                if (token !== fadeToken) return;
+                swapPhoto(src);
+                shownSrc = src;
+                fadeSrc = '';
+                hideFade();
+            }, 200);
+        };
+
+        fade.onload = null;
+        fade.onerror = null;
+        fade.onload = () => setTimeout(apply, 16);
+        fade.onerror = () => {
+            if (token === fadeToken) {
+                fadeSrc = '';
+                hideFade();
+            }
+        };
+        fade.src = src;
+        if (fade.complete && fade.naturalWidth) setTimeout(apply, 16);
+    };
 
     if (preload) {
         preloadImages([images[1], images[2], images[3], images[4]]);
@@ -126,13 +192,7 @@ function galeryEvents(id, images, preload = true) {
         if (!Number.isFinite(z) || z < 0) z = 0;
         if (z > images.length - 1) z = images.length - 1;
         if (z_zona !== z) {
-            photo.style.opacity = '0'; // мигаем
-            setTimeout(() => {
-                photo.style.opacity = '1';
-                swapPhoto('/st/photo/tmp_auto.webp')
-                swapPhoto(images[z] || images[0]);// Новая картинка
-            }, 73);
-            photo.onerror = () => swapPhoto('/st/photo/tmp_auto.webp')
+            showImage(images[z] || images[0]);
             z_zona = z
         }
         if (red) red.style.left = z * 20 + '%';
@@ -146,7 +206,7 @@ function galeryEvents(id, images, preload = true) {
         else i--;
         if (i > images.length - 1) i = images.length - 1;
         if (i < 0) i = 0;
-        swapPhoto(images[i] || images[0]);
+        showImage(images[i] || images[0]);
         if (red) red.style.left = i * 20 + '%';
     });
     if (gallery.tagName !== 'A') {
