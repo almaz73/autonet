@@ -1,0 +1,85 @@
+/* Лёгкий новогодний снег: только CSS-слои на псевдоэлементах body, без DOM и JS. */
+:root {
+    --newyear-snow-far: rgba(124, 154, 190, 0.32);
+    --newyear-snow-near: rgba(124, 154, 190, 0.5);
+}
+
+html[data-theme="dark"] {
+    --newyear-snow-far: rgba(255, 255, 255, 0.45);
+    --newyear-snow-near: rgba(255, 255, 255, 0.78);
+}
+
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    pointer-events: none;
+    background-repeat: repeat;
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+body::before {
+    top: -280px;
+    background-image:
+        radial-gradient(circle at 28px 36px, var(--newyear-snow-far) 0 1.3px, transparent 1.9px),
+        radial-gradient(circle at 148px 84px, var(--newyear-snow-far) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 246px 152px, var(--newyear-snow-far) 0 1.4px, transparent 2px),
+        radial-gradient(circle at 76px 206px, var(--newyear-snow-far) 0 1.1px, transparent 1.7px),
+        radial-gradient(circle at 196px 252px, var(--newyear-snow-far) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 110px 132px, var(--newyear-snow-far) 0 0.9px, transparent 1.5px);
+    background-size: 280px 280px;
+    animation-name: newyear-snow-fall-far;
+    animation-duration: 38s;
+}
+
+body::after {
+    top: -420px;
+    background-image:
+        radial-gradient(circle at 54px 74px, var(--newyear-snow-near) 0 2.2px, transparent 3.1px),
+        radial-gradient(circle at 320px 122px, var(--newyear-snow-near) 0 1.8px, transparent 2.7px),
+        radial-gradient(circle at 182px 214px, var(--newyear-snow-near) 0 2.4px, transparent 3.3px),
+        radial-gradient(circle at 78px 332px, var(--newyear-snow-near) 0 1.6px, transparent 2.5px),
+        radial-gradient(circle at 388px 386px, var(--newyear-snow-near) 0 2px, transparent 2.9px);
+    background-size: 420px 420px;
+    animation-name: newyear-snow-fall-near;
+    animation-duration: 24s;
+}
+
+@keyframes newyear-snow-fall-far {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 280px, 0);
+    }
+}
+
+@keyframes newyear-snow-fall-near {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(0, 420px, 0);
+    }
+}
+
+@media (max-width: 640px) {
+    body::before,
+    body::after {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+    body::before,
+    body::after {
+        display: none;
+    }
+}
