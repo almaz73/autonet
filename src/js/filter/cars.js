@@ -1,5 +1,6 @@
 import {getUrlParam} from "@/js/global-func.js";
 import {api_getYearGap} from "@/js/apibase.js";
+import {isMobileFilter} from "@/js/filter/mobile-filter.js";
 import "@/js/new_cars.js";
 
 const whiteFilter = `<div class="filter-auto-type" id="filter_auto_type">
@@ -200,6 +201,7 @@ window.addEventListener("click", () => {
 })
 
 window.onCard = function (val) {
+    if (isMobileFilter()) return
     let inp = val.querySelector('input')
     let xy = val.getBoundingClientRect()
 

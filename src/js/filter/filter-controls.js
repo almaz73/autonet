@@ -1,5 +1,6 @@
 import {filter_changed, filter_changed_text, setAutoType} from '@/js/filter/filter.js';
 import {items, setExtention, restoreFullList} from '@/js/filter/filter-ctrl-filling.js'
+import {isMobileFilter} from '@/js/filter/mobile-filter.js';
 import {api_getYearGap} from "@/js/apibase.js";
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -49,6 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
         api_getYearGap(res => yearGap = res)
 
         window.onCard = function (val) {
+            if (isMobileFilter()) return
             let inp = val.querySelector('input')
 
             let qqq_X, qqq_Y

@@ -5,6 +5,7 @@ import {
 import {clearGlobalValues, getBrandRus, getUrlParam, globalValues} from '@/js/global-func.js'
 import {eventBus} from '@/js/global-func.js'
 import {enToRu, ruToEn, ruAsEn} from '@/js/global-constants.js'
+import {isMobileFilter} from '@/js/filter/mobile-filter.js'
 
 
 // В зависимости от состояния фильтра загружаем кобобоксы
@@ -91,7 +92,7 @@ let selectScrollPlace = 0
 
 function fillFields(onlyModels) {
     let combs = document.querySelectorAll('.comb');
-    let isMobile = document.body.clientWidth < 500;
+    let isMobile = isMobileFilter();
     combs.forEach(comb => {
         if (onlyModels && comb.dataset.placeholder !== 'Модель') return false
         let comb_name = comb.dataset.placeholder
@@ -101,7 +102,7 @@ function fillFields(onlyModels) {
             comb.innerHTML = `<div class='big-combo' tabindex='1' title="${the_Items.value || comb_name}">
     <span class='big-comb__selected'>
       <span class='big-comb__placeholder'>${the_Items.value || comb_name}</span>
-      <input class='big-comb__input' type="text" ${isMobile ? 'inputmode="none"' : ''}>
+      <input class='big-comb__input' type="text" ${isMobile ? 'readonly inputmode="none"' : ''}>
     </span>
     <img src='/st/svg/arrow-down.svg' alt='arrow' loading='lazy' width='10' height='18'>            
     <div class='big_comb__items' onclick='big_comb_select(event)'>
@@ -121,7 +122,7 @@ function fillFields(onlyModels) {
             if (bigCombPlaceholder) bigCombPlaceholder.style.display = 'none'
             comb_field_img.style.rotate = '180deg'
             bigCombInput.focus()
-            bigCombInput.select()
+            if (!isMobile) bigCombInput.select()
             selectElemCount = -1
             selectElems = bigCombItems.querySelectorAll('[data-parent="' + comb_name + '"]')
         })
