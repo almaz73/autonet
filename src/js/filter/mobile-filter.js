@@ -3,7 +3,7 @@ import {api_getYearGap} from '@/js/apibase.js'
 const MOBILE_QUERY = '(max-width: 640px), (pointer: coarse)'
 const NUMERIC_ONCHANGE = /input_chamged\('([^']+)'/
 
-const PRICE_VALUES = [500000, 75000, 1000000, 1250000, 1500000, 1750000, 2000000, 2500000, 3000000, 4000000, 5000000]
+const PRICE_VALUES = [100000, 250000, 500000, 750000, 1000000, 1250000, 1500000, 2000000, 3000000, 4000000, 5000000]
 const MILEAGE_VALUES = [10000, 25000, 50000, 75000, 100000, 150000, 200000, 300000]
 const ENGINE_VALUES = ['1', '1.2', '1.4', '1.6', '1.8', '2', '2.5', '3', '4']
 
