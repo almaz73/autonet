@@ -23,6 +23,10 @@ function getLinkSPA(pages) {
     const autoType = window.ssr_autoType === 'new' || window.ssr_autoType === 'used'
         ? '/' + window.ssr_autoType
         : ''
+    // городской срез бренда живёт городом вперёд: /cars/<city>/<brand>
+    if (city && brand && !model) {
+        return `/cars${pages ? '/' + pages : ''}${city}${brand}${autoType}`
+    }
     return `/cars${pages ? '/' + pages : ''}${brand}${model}${city}${autoType}`
 }
 

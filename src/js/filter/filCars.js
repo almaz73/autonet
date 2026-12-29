@@ -81,7 +81,12 @@ function FillFilterFromAddressBar(filterParams) {
 
     const modelId = getUrlParam('modelId')
     let model = getUrlParam('model')
-    if (!model && !landing) model = window.ssr_modelName || pathSegments[4] || pathSegments[3]
+    // бренд уже задан сервером — модель в пути только у brand-first адресов;
+    // на городском срезе /cars/<city>/<brand> последний сегмент — марка, а не модель
+    if (!model && !landing) {
+        const modelFromPath = window.ssr_brandDbName ? '' : (pathSegments[4] || pathSegments[3])
+        model = window.ssr_modelName || modelFromPath
+    }
     // посадочная модели фильтрует не по одному разделу, а по всему кластеру («Rio» + «Rio X-Line»)
     if (Array.isArray(window.ssr_models) && window.ssr_models.length) filterParams.models = window.ssr_models
     if (modelId) {
