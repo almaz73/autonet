@@ -76,7 +76,7 @@ export function preparePager(pages) {
         if (N - delta > 5) break
         pagerText += `<a ${currentPage === N ? 'class="active"' : ''} href=${link(N - 1)}>${N}</a><span> | </span>`
     }
-    if (pages > 5) pagerText += ` ... <span> | </span>  <a href=${link(pages - 1)}>${pages}</a> `
+    if (pages > 5) pagerText += ` ... <span> | </span>  <a ${currentPage === pages ? 'class="active"' : ''} href=${link(pages - 1)}>${pages}</a> `
     else if (pages === '1') pagerText += `<a class="active">1</a>`
     else pagerText += ` <a href=${link(pages - 1)} class=${pages !== currentPage ? "" : "active"}>${pages}</a>`
     pager.innerHTML = pagerText
@@ -88,7 +88,7 @@ export function preparePagerSPA(params, pages) {
     if (!pager) return false
     let pagerText = ''
 
-    let currentPage = 0
+    let currentPage = 1
 
     const delta = currentPage > 3 ? currentPage - 3 : 0
     let tail = ''
