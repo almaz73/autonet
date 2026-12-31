@@ -41,30 +41,31 @@ document.addEventListener('DOMContentLoaded', () => {
     function preloadAndShowPhotos(urls) {
         if (!urls.length) return false
         // тут хотелось сразу показать маленькие уже загруженные фотки, а потом только после загрузки показать большие
-        // 5 фоток заранее подгружаю
-        let counter = 0
-        let errors = 0
+        const pending = urls.slice(0, 5)
+        if (pending.length === 1) {
+            setPhotosInSwiper(urls)
+            return true
+        }
+        let settled = 0
         let isAlready = false
-        for (let i = 0; i < 5; i++) {
-            const photo = new Image();
-            photo.src = urls[i];
-            photo.onload = () => { // скрываю, если уже загружено
-                counter++
-                if (counter === 5) {
-                    isAlready = true
-                    return setPhotosInSwiper(urls)
-                }
-            }
-            photo.onerror = () => {
-                errors++
-                if (errors > 2) {
-                    isAlready = true
-                    return setPhotosInSwiper(urls)
-                }
+        const finish = () => {
+            settled++
+            if (settled === pending.length && !isAlready) {
+                isAlready = true
+                setPhotosInSwiper(urls)
             }
         }
+        for (const url of pending) {
+            const photo = new Image();
+            photo.src = url;
+            photo.onload = finish;
+            photo.onerror = finish;
+        }
         setTimeout(() => {
-            if (!isAlready) setPhotosInSwiper(urls, true)
+            if (!isAlready) {
+                isAlready = true
+                setPhotosInSwiper(urls, true)
+            }
         }, 7000)
     }
 
@@ -73,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (urls.length === 1) {
             let src = urls[0]
             if (!src) src = '/st/photo/tmp_auto.webp'
-            autoSwip.innerHTML = `<img style="aspect-ratio:600/400; width: 100%; height: fit-content" src="${src}" alt="${escapeAttr(getPhotoAlt(0))}">`
+            autoSwip.innerHTML = `<img style="aspect-ratio:600/400; width: 100%; height: fit-content" src="${src}" onerror="this.onerror=null;this.src='/st/photo/nophoto.webp'" alt="${escapeAttr(getPhotoAlt(0))}">`
             return false
         }
 
