@@ -1318,6 +1318,10 @@ html[data-theme="dark"] .swiper-slide {
     background-color: transparent;
 }
 
+html[data-theme="dark"] .big .mySwiper {
+    background: var(--theme-surface-2);
+}
+
 html[data-theme="dark"] .mainPage .swiper-slide {
     background-color: var(--theme-surface);
 }

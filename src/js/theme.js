@@ -63,6 +63,7 @@ export function initTheme() {
             localStorage.setItem(STORAGE_KEY, mode);
         } catch (e) {}
         applyTheme(mode, { animate: true });
+        if (window.close_all) window.close_all();
     });
 
     if (media) {
