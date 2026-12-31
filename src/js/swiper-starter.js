@@ -14,11 +14,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape' && fotos) {
             fotos.style.height = '76px';
             if (fotos_black) fotos_black.style.display = 'grid'
-            setTimeout(() => swiperSection.classList.remove('rotated'))
+            setTimeout(() => swiperSection && swiperSection.classList.remove('rotated'))
             window.toBig()
         }
-        if (e.key === 'ArrowRight') swiper.slideNext()
-        if (e.key === 'ArrowLeft') swiper.slidePrev()
+        if (e.key === 'ArrowRight' && swiper) swiper.slideNext()
+        if (e.key === 'ArrowLeft' && swiper) swiper.slidePrev()
     });
 
 })
@@ -69,15 +69,19 @@ export function initSwipper() {
 }
 
 
-window.showSlide = val => swiper.slideTo(val + 1)
+window.showSlide = val => {
+    if (swiper) swiper.slideTo(val + 1)
+}
 
 window.showMore = function () {
+    if (!fotos) return
     if (fotos.style.height === 'inherit') fotos.style.height = '73px'
     else fotos.style.height = 'inherit';
     if (fotos_black) fotos_black.style.display = 'none'
 }
 
 window.toBig = function (val) {
+    if (!big) return
     if (val) big.classList.add('big_viewer')
     else {
         big.classList.remove('big_viewer')

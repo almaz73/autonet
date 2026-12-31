@@ -15,6 +15,19 @@ const linkId = path[4]
 let autoName = ''
 let photoAltBase = ''
 
+const CAR_PHOTO_FALLBACK = '/st/photo/nophoto.webp'
+
+function isPlaceholderPhoto(url) {
+    return !url || url === CAR_PHOTO_FALLBACK
+}
+
+function setPhotoLayout(hasPhotos, count) {
+    const big = document.querySelector('.big')
+    if (!big) return
+    big.classList.toggle('big--empty', !hasPhotos)
+    big.classList.toggle('big--single', hasPhotos && count < 2)
+}
+
 function escapeAttr(value) {
     return String(value || '')
         .replace(/&/g, '&amp;')
@@ -70,19 +83,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setPhotosInSwiper(urls) {
-        // Если только одна фотка - показываю без swiper
-        if (urls.length === 1) {
-            let src = urls[0]
-            if (!src) src = '/st/photo/tmp_auto.webp'
-            autoSwip.innerHTML = `<img style="aspect-ratio:600/400; width: 100%; height: fit-content" src="${src}" onerror="this.onerror=null;this.src='/st/photo/nophoto.webp'" alt="${escapeAttr(getPhotoAlt(0))}">`
+        const photos = (urls || []).filter(url => !isPlaceholderPhoto(url))
+        const hasPhotos = photos.length > 0
+        setPhotoLayout(hasPhotos, photos.length)
+
+        // Если только одна фотка или её нет - показываю без swiper
+        if (!hasPhotos || photos.length === 1) {
+            const src = hasPhotos ? photos[0] : CAR_PHOTO_FALLBACK
+            const alt = hasPhotos
+                ? escapeAttr(getPhotoAlt(0))
+                : escapeAttr(`Фото ${photoAltBase || 'автомобиля'} скоро появятся`)
+            const zoom = hasPhotos ? ' ondblclick="toBig(\'big\')" style="cursor: zoom-in"' : ''
+            autoSwip.innerHTML = `<img class="big__image${hasPhotos ? '' : ' big__placeholder'}" src="${src}" onerror="this.onerror=null;this.src='${CAR_PHOTO_FALLBACK}'" alt="${alt}"${zoom}>`
             return false
         }
 
         autoSwip.innerHTML = ''
-        urls.forEach((el, index) => {
-            autoSwip.innerHTML += `<div class="swiper-slide" style="height: fit-content" ondblclick="toBig('big')"><img src="${el}" alt="${escapeAttr(getPhotoAlt(index))}"></div>`
+        photos.forEach((el, index) => {
+            autoSwip.innerHTML += `<div class="swiper-slide" style="height: fit-content" ondblclick="toBig('big')"><img src="${el}" alt="${escapeAttr(getPhotoAlt(index))}" onerror="this.onerror=null;this.src='${CAR_PHOTO_FALLBACK}'"></div>`
         })
         initSwipper()
+        return true
     }
 
     // проверяем наличие фотки, если нет, меняет ссылку фото с small на big
@@ -150,7 +171,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     autoYear[0].innerHTML = autoYear[1].innerHTML = autoYear[1].innerHTML = res.yearReleased + ' год'
 
                     let autoMill = document.querySelectorAll('.auto-mill')
-                    const mileageText = Number(res.old) === 0 ? 'Новый' : formatterShowPrice(res.milleage) + ' км'
+                    const mileageText = Number(res.old) === 0
+                        ? 'Новый'
+                        : (Number(res.milleage) > 0 ? formatterShowPrice(res.milleage) + ' км' : '—')
                     autoMill[0].innerHTML = autoMill[1].innerHTML = mileageText
 
                     let autoEngine = document.querySelectorAll('.auto-engine')
@@ -180,18 +203,30 @@ document.addEventListener('DOMContentLoaded', () => {
                 /** Фотки */
                 {
                     let autoMore = document.querySelector('#auto-more')
+                    const realImages = (res.images || []).filter(url => !isPlaceholderPhoto(url))
 
-                    if (!res.images.length) return autoMore.style.display = 'none'
+                    if (!realImages.length) {
+                        setPhotosInSwiper([])
+                        if (autoMore) autoMore.style.display = 'none'
+                    } else {
+                        if (autoMore) {
+                            if (realImages.length > 1) {
+                                // миниатюры показываем сразу, не дожидаясь проверки и загрузки всех фото
+                                autoMore.style.display = ''
+                                autoMore.innerHTML = `<div class="fotos_black" onclick="showMore()">${realImages.length} фото</div>`
+                                realImages.forEach((el, index) => {
+                                    const thumb = el.replace('_big.webp', '_small.webp')
+                                    autoMore.innerHTML += `<div onClick="showSlide(${index})"><img src="${thumb}" alt="${escapeAttr(getPhotoAlt(index))}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=this.src.replace('_small.webp','_big.webp')"></div>`
+                                })
+                            } else {
+                                autoMore.innerHTML = ''
+                                autoMore.style.display = 'none'
+                            }
+                        }
 
-                    // миниатюры показываем сразу, не дожидаясь проверки и загрузки всех фото
-                    autoMore.innerHTML = `<div class="fotos_black" onclick="showMore()">${res.images.length} фото</div>`
-
-                    res.images.forEach((el, index) => {
-                        autoMore.innerHTML += `<div onClick="showSlide(${index})"><img src="${el}" alt="${escapeAttr(getPhotoAlt(index))}" onerror="this.onerror=null;this.src=this.src.replace('_small.webp','_big.webp')"></div>`
-                    })
-
-                    res.images = await replaceLink(res.images)
-                    preloadAndShowPhotos(res.images)
+                        res.images = await replaceLink(realImages)
+                        preloadAndShowPhotos(res.images)
+                    }
                 }
 
                 /** комплектация и дополнительная информация */
@@ -257,8 +292,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.outerWidth < 500) {
         setTimeout(() => {
           window.scrollTo(0, document.querySelector('.big').offsetTop - 100);
-          window.showMore();
-          setTimeout(window.showMore, 500);
+          if (document.querySelector('#auto-more .fotos_black')) {
+            window.showMore();
+            setTimeout(window.showMore, 500);
+          }
         }, 100);
     }
 })

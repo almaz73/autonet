@@ -584,6 +584,21 @@ html[data-theme="dark"] .right__tech .title {
     color: var(--theme-text);
 }
 
+html[data-theme="dark"] .car-condition__badge--used {
+    background: var(--theme-surface-2);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text-2);
+}
+
+html[data-theme="dark"] .main__card-product--accordion .complect__count {
+    color: var(--theme-muted);
+}
+
+html[data-theme="dark"] .main__card-product--accordion .complect__options li {
+    background: var(--theme-surface-2);
+    color: var(--theme-text);
+}
+
 html[data-theme="dark"] .right__tech--box .text {
     color: var(--theme-text-2);
 }

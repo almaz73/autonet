@@ -27,6 +27,32 @@
     display: none;
 }
 
+.car-condition {
+    margin: 0 0 0.55rem;
+}
+
+.car-condition__badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+}
+
+.car-condition__badge--new {
+    background: var(--color-red);
+    color: #fff;
+}
+
+.car-condition__badge--used {
+    background: #f0f1f3;
+    color: #5a6068;
+}
+
 .sticky .right__title {
     font-weight: 900;
     font-size: 1.70em;
@@ -365,8 +391,54 @@
     left: -100px;
 }
 
-.main__card-product--accordion .complect ul {
-    columns: 2;
+.main__card-product--accordion {
+    margin-bottom: 100px;
+}
+
+.main__card-product--accordion .complect {
+    padding-top: 20px;
+}
+
+.main__card-product--accordion h2 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 10px;
+}
+
+.main__card-product--accordion .complect__count {
+    font-family: inherit;
+    font-size: 0.65em;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.52);
+    white-space: nowrap;
+}
+
+.main__card-product--accordion .complect__options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.main__card-product--accordion .complect__options li {
+    position: relative;
+    padding: 9px 12px 9px 34px;
+    border-radius: 8px;
+    background: #f5f5f7;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.main__card-product--accordion .complect__options li::before {
+    content: '✓';
+    position: absolute;
+    left: 12px;
+    top: 8px;
+    color: var(--color-red);
+    font-weight: 700;
 }
 
 /* описание новых авто: сохраняем абзацы из фида */
@@ -375,8 +447,8 @@
 }
 
 @media  (max-width: 640px) {
-    .main__card-product--accordion .complect ul {
-        columns: 1;
+    .main__card-product--accordion .complect__options {
+        grid-template-columns: 1fr;
     }
 }
 
