@@ -1,6 +1,4 @@
 let swiper
-let fotos = document.querySelector('.alone .fotos')
-let fotos_black = document.querySelector('.fotos_black')
 let big = document.querySelector('.big')
 let swiperSection = document.querySelector('.swiper.mySwiper')
 let isCarPage = document.querySelector('.alone')
@@ -11,11 +9,14 @@ const isMainPage = location.pathname === '/'
 
 document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && fotos) {
-            fotos.style.height = '76px';
-            if (fotos_black) fotos_black.style.display = 'grid'
-            setTimeout(() => swiperSection && swiperSection.classList.remove('rotated'))
-            window.toBig()
+        if (e.key === 'Escape') {
+            const fotos = document.querySelector('.alone .fotos')
+            if (fotos) {
+                fotos.classList.remove('fotos--expanded')
+                updateFotosButton(fotos, false)
+                setTimeout(() => swiperSection && swiperSection.classList.remove('rotated'))
+                window.toBig()
+            }
         }
         if (e.key === 'ArrowRight' && swiper) swiper.slideNext()
         if (e.key === 'ArrowLeft' && swiper) swiper.slidePrev()
@@ -73,11 +74,18 @@ window.showSlide = val => {
     if (swiper) swiper.slideTo(val + 1)
 }
 
+function updateFotosButton(fotos, expanded) {
+    const button = fotos && fotos.querySelector('.fotos_black')
+    if (!button) return
+    const count = fotos.querySelectorAll(':scope > div:not(.fotos_black)').length
+    button.textContent = expanded ? 'Свернуть' : `${count} фото`
+}
+
 window.showMore = function () {
+    const fotos = document.querySelector('.alone .fotos')
     if (!fotos) return
-    if (fotos.style.height === 'inherit') fotos.style.height = '73px'
-    else fotos.style.height = 'inherit';
-    if (fotos_black) fotos_black.style.display = 'none'
+    const expanded = fotos.classList.toggle('fotos--expanded')
+    updateFotosButton(fotos, expanded)
 }
 
 window.toBig = function (val) {

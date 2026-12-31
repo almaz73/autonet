@@ -292,10 +292,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.outerWidth < 500) {
         setTimeout(() => {
           window.scrollTo(0, document.querySelector('.big').offsetTop - 100);
-          if (document.querySelector('#auto-more .fotos_black')) {
-            window.showMore();
-            setTimeout(window.showMore, 500);
-          }
         }, 100);
     }
 })

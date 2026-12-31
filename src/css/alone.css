@@ -202,6 +202,10 @@
     gap: 12px 0;
 }
 
+.alone .fotos.fotos--expanded {
+    height: auto;
+}
+
 .alone .fotos div {
     height: 76px;
     width: calc(20% - 10px);
@@ -226,6 +230,13 @@
     display: grid;
     place-items: center;
     cursor: pointer;
+}
+
+.alone .fotos .fotos_black {
+    width: auto;
+    padding: 0 10px;
+    z-index: 1;
+    height: 40px;
 }
 
 
