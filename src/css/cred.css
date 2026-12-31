@@ -31,6 +31,16 @@
     font-weight: 600;
 }
 
+#field3 {
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+#field3 .cred-unit {
+    font-size: 0.65em;
+    font-weight: 500;
+}
+
 .slider__ui {
     margin-top: 16px;
     height: 4px;
@@ -39,6 +49,20 @@
     position: relative;
     border: 10px solid #ffffffff;
     cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.slider__ui.slider__ui--animated .slider__ui-handle,
+.slider__ui.slider__ui--animated .slider__ui-range {
+    transition: left 0.2s ease, width 0.2s ease;
+}
+
+.slider__ui.slider__ui--dragging,
+.slider__ui.slider__ui--dragging .slider__ui-handle {
+    cursor: grabbing;
 }
 
 .slider__ui .slider__ui-range {

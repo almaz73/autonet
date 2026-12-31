@@ -22,88 +22,112 @@ const field4 = document.querySelector('#field4')
 
 const bid_for_car = document.querySelector('.bid')
 
+function setSliderCenter(slider, sliderRange, sliderHandle, center) {
+    if (!slider || !sliderRange || !sliderHandle) return 0
+    const width = slider.clientWidth
+    const clamped = Math.min(width, Math.max(0, center))
+    sliderRange.style.width = clamped + 'px'
+    sliderHandle.style.left = (clamped - sliderHandle.offsetWidth / 2) + 'px'
+    return clamped
+}
+
+function setSliderRatio(slider, sliderRange, sliderHandle, ratio) {
+    if (!slider || !sliderRange || !sliderHandle) return
+    const width = slider.clientWidth
+    setSliderCenter(slider, sliderRange, sliderHandle, width * Math.min(1, Math.max(0, ratio)))
+}
+
 // одну функцию для оживления дважды используем
 slider_mover(slider0, sliderRange0, sliderHandle0, 'zero')
 slider_mover(slider1, sliderRange1, sliderHandle1, 'first')
 slider_mover(slider2, sliderRange2, sliderHandle2, 'second')
 
 function slider_mover(slider, sliderRange, sliderHandle, type) {
-    if (!slider) return false
-    let isDragging = false;
-    let startX; // Начальная позиция курсора
-    let startLeft; // Начальная позиция элемента
+    if (!slider || !sliderRange || !sliderHandle) return false
 
-    sliderHandle.addEventListener('mousedown', dragStart);
-    sliderHandle.addEventListener('touchstart', dragStart);
+    let activePointer = null
+    let grabOffset = 0
+    let trackLeft = 0
+    let trackWidth = 0
+    let animationTimer = null
 
-    document.addEventListener('mousemove', drag);
-    document.addEventListener('touchmove', drag);
-
-    document.addEventListener('mouseup', dragEnd);
-    document.addEventListener('touchend', dragEnd);
-
-    function dragStart(e) {
-        isDragging = true;
-        startX = e.clientX;
-        startLeft = sliderHandle.offsetLeft;
-        sliderHandle.style.cursor = 'grabbing';
-        if (e.type === 'touchstart') startX = e.touches[0].clientX;
+    function stopAnimation() {
+        clearTimeout(animationTimer)
+        slider.classList.remove('slider__ui--animated')
     }
 
-    function drag(e) {
-        if (!isDragging) return;
-        e.preventDefault();
+    function renderSlider(center) {
+        setSliderCenter(slider, sliderRange, sliderHandle, center)
+        if (!trackWidth) return
 
-
-        if (e.type === 'touchmove') e.clientX = parseInt(e.touches[0].clientX)
-
-        if (isDragging) setPoint(e, type)
+        const ratio = center / trackWidth
+        if (type === 'zero') {
+            changeStart(ratio)
+        } else if (type === 'second') {
+            const nextYear = Math.min(5, Math.max(1, Math.round(ratio * 4) + 1))
+            if (nextYear !== year) changeYear(nextYear)
+        } else {
+            changePrice(ratio)
+        }
     }
 
-    function dragEnd() {
-        if (!isDragging) return;
-        isDragging = false;
-        sliderHandle.style.cursor = 'grab';
+    function applyPointer(clientX) {
+        renderSlider(clientX - trackLeft + grabOffset)
     }
 
-    slider.addEventListener('click', (e) => setPoint(e))
+    function onPointerDown(e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return
 
-    function setPoint(e, type) {
-        let newLeft = startLeft + (e.clientX - startX);
-        if (isNaN(newLeft)) return false
+        stopAnimation()
+        const rect = slider.getBoundingClientRect()
+        trackLeft = rect.left + slider.clientLeft
+        trackWidth = slider.clientWidth
+        if (!trackWidth) return
 
-        if (newLeft < 0) newLeft = 0
-        if (newLeft > slider.offsetWidth) newLeft = slider.offsetWidth
+        const pointerX = e.clientX - trackLeft
+        const onHandle = e.target === sliderHandle || sliderHandle.contains(e.target)
+        if (onHandle) {
+            const handleRect = sliderHandle.getBoundingClientRect()
+            const handleCenter = handleRect.left + handleRect.width / 2 - trackLeft
+            grabOffset = pointerX - handleCenter
+        } else {
+            grabOffset = 0
+        }
 
-        let w = slider.offsetWidth
+        activePointer = e.pointerId
+        slider.classList.add('slider__ui--dragging')
+        if (slider.setPointerCapture) slider.setPointerCapture(e.pointerId)
+
+        if (!onHandle) {
+            const center = Math.min(trackWidth, Math.max(0, pointerX))
+            renderSlider(center)
+        }
+        e.preventDefault()
+    }
+
+    function onPointerMove(e) {
+        if (e.pointerId !== activePointer) return
+        applyPointer(e.clientX)
+    }
+
+    function onPointerEnd(e) {
+        if (e.pointerId !== activePointer) return
+        activePointer = null
+        slider.classList.remove('slider__ui--dragging')
+        if (slider.releasePointerCapture) slider.releasePointerCapture(e.pointerId)
+
         if (type === 'second') {
-            if (newLeft < w / 8) {
-                newLeft = 0
-                changeYear(1)
-            }
-            if (newLeft >= w / 8 && newLeft < w / 8 * 3) {
-                newLeft = w / 4
-                changeYear(2)
-            }
-            if (newLeft >= w / 8 * 3 && newLeft < w / 8 * 5) {
-                newLeft = w / 2
-                changeYear(3)
-            }
-            if (newLeft >= w / 8 * 5 && newLeft < w / 8 * 7) {
-                newLeft = w / 4 * 3
-                changeYear(4)
-            }
-            if (newLeft >= w / 8 * 7) {
-                newLeft = w
-                changeYear(5)
-            }
-        } else if (type === 'zero') {
-            changeStart(newLeft / slider.offsetWidth)
-        } else changePrice(newLeft / slider.offsetWidth)
-
-        sliderRange.style.width = newLeft + 'px'
-        sliderHandle.style.left = (newLeft - 10) + 'px';
+            slider.classList.add('slider__ui--animated')
+            const yearIndex = Math.min(5, Math.max(1, year)) - 1
+            setSliderCenter(slider, sliderRange, sliderHandle, trackWidth * yearIndex / 4)
+            animationTimer = setTimeout(() => slider.classList.remove('slider__ui--animated'), 220)
+        }
     }
+
+    slider.addEventListener('pointerdown', onPointerDown)
+    slider.addEventListener('pointermove', onPointerMove)
+    slider.addEventListener('pointerup', onPointerEnd)
+    slider.addEventListener('pointercancel', onPointerEnd)
 }
 
 let price = 2000000
@@ -112,9 +136,12 @@ let credit = 0
 let forMonth = 0
 if (field0) {
     field0.innerHTML = formatterShowPrice(price) + ' ₽'
-    sliderRange0.style.width = slider0.offsetWidth + 'px'
-    sliderHandle0.style.left = (slider0.offsetWidth - 10) + 'px';
+    setSliderRatio(slider0, sliderRange0, sliderHandle0, 1)
     calculator(2000000)
+}
+
+function renderMonthlyPayment(value) {
+    field3.innerHTML = 'от ' + formatterShowPrice(value) + ' <span class="cred-unit">₽/мес</span>'
 }
 
 export function calculator(val) {
@@ -123,7 +150,8 @@ export function calculator(val) {
     field1.innerHTML = formatterShowPrice(price / 2) + ' ₽'
     field2.innerHTML = formatterShowPrice(credit) + ' ₽'
     forMonth = credit / 60 * 1.149
-    field3.innerHTML = 'от ' + formatterShowPrice(forMonth) + ' ₽/мес'
+    renderMonthlyPayment(forMonth)
+    if (price) setSliderRatio(slider1, sliderRange1, sliderHandle1, (credit / price - 0.1) / 0.9)
 }
 
 
@@ -144,11 +172,11 @@ function changeStart(val) {
 function changeYear(val) {
     if (!val) val = year
     field4.innerHTML = val + declOfNum(val, [' год', ' года', ' лет'])
-    if (val === 1) field3.innerHTML = 'от ' + formatterShowPrice(credit / 12 * 1.03056) + ' ₽/мес'
-    if (val === 2) field3.innerHTML = 'от ' + formatterShowPrice(credit / 24 * 1.05936) + ' ₽/мес'
-    if (val === 3) field3.innerHTML = 'от ' + formatterShowPrice(credit / 36 * 1.089) + ' ₽/мес'
-    if (val === 4) field3.innerHTML = 'от ' + formatterShowPrice(credit / 48 * 1.1184) + ' ₽/мес'
-    if (val === 5) field3.innerHTML = 'от ' + formatterShowPrice(credit / 60 * 1.149) + ' ₽/мес'
+    if (val === 1) renderMonthlyPayment(credit / 12 * 1.03056)
+    if (val === 2) renderMonthlyPayment(credit / 24 * 1.05936)
+    if (val === 3) renderMonthlyPayment(credit / 36 * 1.089)
+    if (val === 4) renderMonthlyPayment(credit / 48 * 1.1184)
+    if (val === 5) renderMonthlyPayment(credit / 60 * 1.149)
     year = val
 }
 
@@ -168,7 +196,7 @@ bid_for_car && bid_for_car.addEventListener('click', () => {
         type: 6,
         price: formatterShowPrice(price) + ' ₽',
         credit: field2.innerHTML,
-        forMonth: field3.innerHTML,
+        forMonth: field3.textContent,
         payment: field1.innerHTML,
         yearCred: field4.innerHTML,
         fio: input_name.value,

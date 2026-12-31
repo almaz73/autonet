@@ -60,7 +60,7 @@ window.sendBid = function (fName) {
     if (credit && fName === 'aut_cred') params.credit = credit.innerHTML
     if (payment && fName === 'aut_cred') params.payment = payment.innerHTML
     if (yearCred && fName === 'aut_cred') params.yearCred = yearCred.innerHTML
-    if (forMonth && fName === 'aut_cred') params.forMonth = forMonth.innerHTML
+    if (forMonth && fName === 'aut_cred') params.forMonth = forMonth.textContent
 
     params.type = 6
     showPreloader(true, button)
